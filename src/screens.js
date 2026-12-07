@@ -27,7 +27,7 @@ const roundArt = k => `<div class="round">${k === "pulla" ? pullaSVG({helm:S.gea
 function startScreen(){
   const s = screen("start");
   s.append(el("div", "title-logo", `<span class="l1">Gladiator</span><span class="l2">der Formen</span><span class="l3">Ein Latein-Kampfspiel für Paul · Buchner LATEIN, Lektion 1–3 und Lesetext I</span>`));
-  s.append(el("div", "vs-art", `<div class="fl">${fighterSVG("paul", paulGear({pullaOnHelm:true, pullaHelm:S.gear.pulla === "helm"}))}</div><div class="fr">${fighterSVG("invictus")}</div><div class="vs">VS</div>`));
+  s.append(el("div", "vs-art" + (IMGURL.titel ? " pic" : ""), `${IMGURL.titel ? `<img class="bgimg" src="${IMGURL.titel}" alt="">` : ""}<div class="fl">${fighterSVG("paul", paulGear({pullaOnHelm:true, pullaHelm:S.gear.pulla === "helm"}))}</div><div class="fr">${fighterSVG("invictus")}</div><div class="vs">VS</div>`));
   s.append(el("div", "countdown", "⏳ " + countdownText()));
   if(S.started){
     const r = el("div", "row"); r.style.justifyContent = "center";
@@ -58,7 +58,7 @@ function startScreen(){
 
 /* ---------- Prolog & Eignungsprüfung ---------- */
 function prolog(){
-  scene("colosseum", [
+  scene("rome", [
     ["pulla", "Paule! Paule! Hörst du mich? Ich bin's, Pulla! Ich spreche durch die goldene Sanduhr zu dir."],
     ["pulla", "Seit unserem letzten Abenteuer lebe ich bei Kaiser <b>Titus</b> in Rom. Im Jahr 80 eröffnet er sein riesiges neues Amphitheater, das <b>Kolosseum</b>!"],
     ["pulla", "Aber ein maskierter Champion namens <b>INVICTUS</b> besiegt dort jeden. Sein Trick: Er verdreht die Endungen, bis seine Gegner nicht mehr wissen, wer hier wen angreift."],
@@ -671,7 +671,8 @@ function certificate(){
   const tot = Object.values(S.skill).reduce((a, x) => a + x.ok + x.bad, 0), ok = Object.values(S.skill).reduce((a, x) => a + x.ok, 0);
   const stars = ARENAS.reduce((a, x) => a + (S.won[x.id] ? S.won[x.id].stars : 0), 0);
   const weak = Object.keys(SKILLS).filter(k => mastery(k) != null).sort((a, b) => mastery(a) - mastery(b)).slice(0, 3);
-  c.innerHTML = `<div style="font-size:60px">🏆</div><div class="small" style="color:#6a4a20">Imperator Titus verleiht</div>
+  if(IMGURL.urkunde) c.classList.add("pic");
+  c.innerHTML = `<div class="trophy">🏆</div><div class="small" style="color:#6a4a20">Imperator Titus verleiht</div>
     <div class="big"><span class="la">Paulus</span></div><h1>Gladiator Formarum</h1>
     <p>die <b>rudis</b> für den Sieg über INVICTUS im Kolosseum.</p>
     <p>⭐ ${stars} von ${ARENAS.length * 3} Sternen · ✅ ${ok} von ${tot} Aufgaben richtig</p>

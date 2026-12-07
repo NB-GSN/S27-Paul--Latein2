@@ -471,7 +471,19 @@ function ludusBG(train){
   if(train) h += `<g transform="translate(330,206)"><rect x="18" y="20" width="6" height="52" fill="#6b3f1f" ${o}/><ellipse cx="21" cy="24" rx="16" ry="22" fill="#e5c07b" ${o}/><circle cx="21" cy="0" r="10" fill="#e5c07b" ${o}/><path d="M10 14 l22 20 M32 14 l-22 20" stroke="#b9975b" stroke-width="2"/><circle cx="21" cy="26" r="7" fill="none" stroke="#c0392b" stroke-width="3"/></g>`;
   return h;
 }
+/* Gemalte Hintergründe (img/*.webp, eingebettet). Fehlt ein Bild, bleibt die SVG-Zeichnung sichtbar. */
+const IMGURL = {};
+for(const k in (typeof IMG_B64 === "object" ? IMG_B64 : {})){
+  try { const b = atob(IMG_B64[k]), u = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    IMGURL[k] = URL.createObjectURL(new Blob([u], {type:"image/webp"})); } catch(e){}
+}
+for(const [v, k] of [["--img-perg", "pergament"], ["--img-urkunde", "urkunde"], ["--img-titel", "titel"]]) if(IMGURL[k]) document.documentElement.style.setProperty(v, `url(${IMGURL[k]})`);
+const BG_IMG = {capua:"capua", training:"capua", ostia:"ostia", pompeji:"pompeji", karthago:"karthago", germania:"germania", palatium:"palatium", colosseum:"colosseum", rome:"rom"};
 function arenaBG(id){
+  const im = IMGURL[BG_IMG[id]];
+  return arenaSVG(id === "rome" ? "colosseum" : id) + (im ? `<img class="bgimg" src="${im}" alt="" draggable="false">` : "");
+}
+function arenaSVG(id){
   const sky = {
     capua:["#8ec9f0","#fdf1d6"], ostia:["#6ec6ff","#d6f0ff"], pompeji:["#ff9a5a","#ffd9a8"], karthago:["#ff7e5f","#feb47b"],
     germania:["#7f8fa6","#d1d8e0"], palatium:["#5b2c6f","#c39bd3"], colosseum:["#2e86c1","#aed6f1"], training:["#9fd3f5","#fbf3dc"],

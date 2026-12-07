@@ -58,7 +58,8 @@ src/fight.js      Kampfsystem
 src/screens.js    alle Bildschirme
 src/style.css     Aussehen
 src/head.html     HTML-Gerüst
-src/build.js      baut index.html
+src/build.js      baut index.html (bettet die Bilder aus img/ ein)
+img/              gemalte Hintergründe (WebP): Arenen, Titelbild, Urkunde, Pergament
 qr/               QR-Code-Poster (PNG) und Skript dazu
 ```
 
