@@ -35,13 +35,8 @@ function startScreen(){
     s.append(r);
   }
   const c = el("div", "card"); s.append(c);
-  c.append(el("h2", "", S.started ? "Schwierigkeit" : "Wähle deinen Kampfstil"));
-  const modes = el("div", "modes");
-  const mk = (id, name, txt) => { const b = el("button", "mode" + (S.mode === id ? " on" : ""), `<b>${name}</b><span>${txt}</span>`); b.onclick = () => { S.mode = id; save(); modes.querySelectorAll(".mode").forEach(x => x.classList.remove("on")); b.classList.add("on"); sfx("click"); }; return b; };
-  modes.append(mk("tiro", "🗡️ Tiro", "Anfänger: Formen aus Auswahl antippen, Übersetzungen auswählen, Hinweis bei mehrdeutigen Formen."),
-               mk("gladiator", "⚔️ Gladiator", "Klausurtraining: Formen selbst eintippen, Übersetzungen aus Wortkarten bauen (mit Fallen). Mehr Schaden!"));
-  c.append(modes);
-  c.append(el("p", "small", "Den Kampfstil kannst du jederzeit im Menü ☰ unter „Einstellungen“ ändern."));
+  c.append(el("h2", "", S.started ? "Spielstand" : "Bereit, Gladiator?"));
+  c.append(el("p", "small", S.started ? "Dein Fortschritt ist auf diesem Gerät gespeichert." : "Vor jeder Arena wählst du deinen Kampfstil: <b>Tiro</b> (Antworten antippen) oder <b>Gladiator</b> (selbst eintippen, wie in der Klausur). Als Gladiator gibt es doppelte Denare und den goldenen Lorbeer."));
   const r2 = el("div", "row"); r2.style.justifyContent = "center"; r2.style.marginTop = "10px";
   if(!S.started) r2.append(btn("⚔️ Abenteuer starten", "gold pulse", () => { ac(); S.started = true; save(); prolog(); }));
   else { const nb = btn("Neues Spiel", "ghost small"); confirm2(nb, "Wirklich alles löschen? Nochmal tippen", () => { localStorage.removeItem(KEY); S = fresh(); startScreen(); }); r2.append(nb); }
@@ -95,7 +90,7 @@ function mapScreen(){
   const s = screen("map");
   const next = unlockedUpTo();
   const top = el("div", "topbar");
-  top.append(el("span", "chip", `${ico("coin")} ${S.denare} Denare`), el("span", "chip", `${ico("potion")} ${S.potions}`), el("span", "sp"), el("span", "chip", S.mode === "tiro" ? "🗡️ Tiro" : "⚔️ Gladiator"));
+  top.append(el("span", "chip", `${ico("coin")} ${S.denare} Denare`), el("span", "chip", `${ico("potion")} ${S.potions}`), el("span", "sp"), el("span", "chip", `${ico("laurel")} ${ARENAS.filter(x => S.won[x.id] && S.won[x.id].gold).length}/${ARENAS.length}`));
   const snd = el("button", "chip", S.sound ? "🔊" : "🔇"); snd.onclick = () => { S.sound = !S.sound; save(); snd.textContent = S.sound ? "🔊" : "🔇"; };
   top.append(snd);
   s.append(top);
@@ -122,7 +117,7 @@ function mapScreen(){
     const won = S.won[a.id], locked = i > next, isNext = i === next;
     const n = el("button", "node" + (locked ? " locked" : "") + (isNext ? " next" : ""));
     n.style.left = (x / 8) + "%"; n.style.top = (y / 9) + "%";
-    n.innerHTML = `<div class="pin">${a.boss ? fighterSVG("invictus").replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"') : fighterSVG(a.foe).replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"')}</div><div class="lbl">${i + 1}.<span class="nm"> ${a.name}</span></div>${won ? `<div class="stars">${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
+    n.innerHTML = `<div class="pin">${a.boss ? fighterSVG("invictus").replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"') : fighterSVG(a.foe).replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"')}</div><div class="lbl">${i + 1}.<span class="nm"> ${a.name}</span></div>${won ? `<div class="stars">${won.gold ? ico("laurel") : ""}${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
     n.onclick = () => { sfx("click"); if(locked){ toast(`🔒 Besiege erst ${CAST[ARENAS[i - 1].foe].name} in ${ARENAS[i - 1].name}!`); return; } arenaMenu(a); };
     mw.append(n);
   });
@@ -156,9 +151,28 @@ function arenaMenu(a){
     <p class="small">${a.foeLine}</p>
     <p>Schwerpunkt: <b>${a.skills.map(k => SKILLS[k].name).join(" · ")}</b>${a.review.length ? `<br><span class="small">Wiederholung: ${a.review.map(k => SKILLS[k].short).join(", ")}</span>` : ""}</p>
     ${won ? `<div class="stars-big">${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div><p class="small">Schon gewonnen! Nochmal kämpfen bringt Denare und Übung.</p>` : ""}`);
+  c.append(modePicker(a));
   const r = el("div", "row"); r.style.justifyContent = "center";
-  r.append(btn("⚔️ In die Arena", "gold pulse", () => arenaIntro(a)), btn("◀ Karte", "ghost", () => mapScreen()));
+  r.append(btn("⚔️ In die Arena", "gold pulse", () => { arenaMode = S.mode; arenaIntro(a); }), btn("◀ Karte", "ghost", () => mapScreen()));
   c.append(r);
+}
+let arenaMode = null;
+function modePicker(a){
+  const w = el("div", "pick");
+  const won = S.won[a.id];
+  w.append(el("h3", "", "Wie kämpfst du?"));
+  const modes = el("div", "modes");
+  const mk = (id, name, txt) => { const b = el("button", "mode" + (S.mode === id ? " on" : ""), `<b>${name}</b><span>${txt}</span>`); b.onclick = () => { S.mode = id; save(); modes.querySelectorAll(".mode").forEach(x => x.classList.remove("on")); b.classList.add("on"); sfx("click"); }; return b; };
+  modes.append(mk("tiro", "🗡️ Tiro", "Antworten aus einer Auswahl antippen. Gut für neuen Stoff."),
+               mk("gladiator", `${ico("laurel")} Gladiator`, "Formen selbst eintippen, Übersetzung aus Wortkarten bauen, wie in der Klausur. <strong>Doppelte Denare + goldener Lorbeer!</strong>"));
+  w.append(modes);
+  let tip;
+  if(won && won.gold) tip = `Hier hast du den goldenen Lorbeer schon. ${ico("laurel")}`;
+  else if(won) tip = "Rufus rät: Du kennst diese Arena schon. Hol dir als Gladiator den goldenen Lorbeer!";
+  else if(daysLeft() <= 3) tip = "Rufus rät: Die Klausur ist nah. Kämpfe als Gladiator, dann bist du das Eintippen gewohnt.";
+  else tip = "Rufus rät: Neue Arena? Erst als Tiro kämpfen, später als Gladiator wiederholen.";
+  w.append(el("p", "small center rtip", tip));
+  return w;
 }
 function arenaIntro(a){
   if(a.boss) return scene("colosseum", a.intro, () => fightArena(a, {meter:1, hpBonus:0, foeMalus:0}), {title:"Das Kolosseum", sub:"Der Endkampf", last:"Kampf! ⚔️"});
@@ -289,8 +303,10 @@ function arenaWon(a, res){
   const stars = res.errors <= 2 ? 3 : res.errors <= 6 ? 2 : 1;
   const prev = S.won[a.id];
   const first = !prev;
-  S.won[a.id] = {stars:Math.max(stars, prev ? prev.stars : 0), errors:res.errors, date:today()};
-  const coins = (a.boss ? 40 : 10) + stars * 5;
+  const hard = (arenaMode || S.mode) === "gladiator";
+  const newGold = hard && !(prev && prev.gold);
+  S.won[a.id] = {stars:Math.max(stars, prev ? prev.stars : 0), errors:res.errors, date:today(), gold:!!(hard || (prev && prev.gold))};
+  const coins = ((a.boss ? 40 : 10) + stars * 5) * (hard ? 2 : 1);
   S.denare += coins;
   if(a.boss) S.bossWon = true;
   save();
@@ -299,7 +315,8 @@ function arenaWon(a, res){
   c.innerHTML = `<h2>Victoria!</h2><p>${CAST[a.foe].name} ist besiegt!</p>
     <div class="stars-big">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
     <p>✅ ${res.correct} richtig · ❌ ${res.errors} Fehler · ❤️ ${Math.round(res.hp)} Lebenspunkte übrig</p>
-    <p style="font-size:24px">${ico("coin")} +${coins} Denare</p>
+    <p style="font-size:24px">${ico("coin")} +${coins} Denare${hard ? " <small>(doppelt als Gladiator)</small>" : ""}</p>
+    ${newGold ? `<div class="goldwin">${ico("laurel")}<b>Goldener Lorbeer!</b><span>Du hast als Gladiator gesiegt.</span></div>` : !hard ? `<p class="small">Als Gladiator gibt es hier noch den goldenen Lorbeer ${ico("laurel")} und doppelte Denare.</p>` : ""}
     ${!a.boss ? `<div class="tip">Dein <b>Arena-Code</b> (falls der Spielstand verloren geht): <b style="font-size:24px;letter-spacing:3px">${a.code}</b></div>` : ""}
     <p class="small">${stars < 3 ? "Für 3 Sterne: höchstens 2 Fehler. Du kannst jede Arena wiederholen." : "Perfekt gekämpft!"}</p>`;
   sfx("coin");

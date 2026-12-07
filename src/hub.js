@@ -69,6 +69,13 @@ function planDays(){
     }
   }
   const examIdx = n >= 3 ? n - 2 : n - 1;
+  const noGold = ARENAS.filter(a => S.won[a.id] && !S.won[a.id].gold);
+  let gi = 0;
+  for(let i = 0; i < examIdx && gi < noGold.length; i++){
+    if(plan[i].items.length) continue;
+    const a = noGold[gi++];
+    plan[i].items.push({ic:ico("laurel"), t:`Goldener Lorbeer: ${a.name}`, sub:"Arena noch einmal als Gladiator kämpfen (eintippen wie in der Klausur)", done:false, go:() => arenaMenu(a)});
+  }
   plan.forEach((p, i) => {
     if(i === examIdx) p.items.push({ic:"📝", t:"Generalprobe", sub:"Probeklausur, ca. 40 Minuten, ehrlich wie in der Klausur", done:!!(S.exam && S.exam.date === p.d), go:examStart, big:true});
     if(i === n - 1 && n >= 2) p.items.push({ic:"🔁", t:"Wiederholen", sub:"Fehler der Generalprobe, Liber-Tabellen, Rache-Gegner. Früh schlafen!", done:false, go:() => liberScreen("err")});
@@ -163,7 +170,7 @@ function parentScreen(tab = "over"){
       return `<div class="act${d === today() ? " today" : ""}"><i style="height:${Math.round(mn / max * 100)}%"></i><b>${mn || ""}</b><span>${+d.slice(8)}.${+d.slice(5, 7)}.</span><small>${x.a ? x.a + " A." : ""}</small></div>`; }).join("")));
     body.append(el("p", "small", "Minuten aktive Spielzeit (Balken) und beantwortete Aufgaben (A.). Pausen ohne Antippen zählen nicht."));
     body.append(el("h3", "", "Arenen"));
-    body.append(el("div", "parent", `<table><tr><th>Arena</th><th>Sterne</th><th>Fehler</th><th>Datum</th></tr>${ARENAS.map((a, i) => { const w = S.won[a.id]; return `<tr><td>${i + 1}. ${a.name}</td><td>${w ? "★".repeat(w.stars) + "☆".repeat(3 - w.stars) : "–"}</td><td>${w ? w.errors : "–"}</td><td>${w ? fmtDay(w.date) : "offen"}</td></tr>`; }).join("")}</table>`));
+    body.append(el("div", "parent", `<table><tr><th>Arena</th><th>Sterne</th><th>Fehler</th><th>Datum</th><th>Stil</th></tr>${ARENAS.map((a, i) => { const w = S.won[a.id]; return `<tr><td>${i + 1}. ${a.name}</td><td>${w ? "★".repeat(w.stars) + "☆".repeat(3 - w.stars) : "–"}</td><td>${w ? w.errors : "–"}</td><td>${w ? fmtDay(w.date) : "offen"}</td><td>${w ? (w.gold ? "Gladiator" : "Tiro") : "–"}</td></tr>`; }).join("")}</table>`));
     body.append(el("h3", "", "Generalproben"));
     const hist = S.examHist || (S.exam ? [{pts:S.exam.pts, max:S.exam.max, date:S.exam.date}] : []);
     body.append(el("p", "", hist.length ? hist.map(h => `${fmtDay(h.date)}: <b>${h.pts} / ${h.max}</b> (${Math.round(h.pts / h.max * 100)} %)`).join("<br>") : "Noch keine Generalprobe gemacht."));
@@ -180,10 +187,10 @@ function parentScreen(tab = "over"){
     body.append(el("p", "small", `Offene Rache-Gegner: ${S.revenge.length}`));
   }
   if(tab === "set"){
-    body.append(el("h3", "", "Kampfstil"));
+    body.append(el("h3", "", "Kampfstil (Vorauswahl)"));
     const r = el("div", "row");
     [["tiro","🗡️ Tiro (Auswahl)"],["gladiator","⚔️ Gladiator (Eintippen)"]].forEach(([m, n]) => r.append(btn(n, S.mode === m ? "gold small" : "ghost small", () => { S.mode = m; save(); parentScreen("set"); })));
-    body.append(r, el("p", "small", "Tiro: Antworten antippen. Gladiator: Formen eintippen, wie in der Klausur. Für die letzten Tage vor der Klausur ist Gladiator besser."));
+    body.append(r, el("p", "small", "Paul wählt vor jeder Arena selbst. Hier stellen Sie ein, was vorausgewählt ist und womit Übungsplatz und Generalprobe laufen. Tiro: Antworten antippen. Gladiator: Formen eintippen, wie in der Klausur (doppelte Denare, goldener Lorbeer). Für die letzten Tage vor der Klausur ist Gladiator besser."));
     body.append(el("h3", "", "Lebenspunkte"));
     const r3 = el("div", "row");
     [[0, "Normal"], [30, "Mehr Puffer (+30)"]].forEach(([v, n]) => r3.append(btn(n, (S.hpExtra || 0) === v ? "gold small" : "ghost small", () => { S.hpExtra = v; save(); parentScreen("set"); })));

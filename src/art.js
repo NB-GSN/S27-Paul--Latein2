@@ -642,5 +642,11 @@ const ICONS = {
     <circle cx="33" cy="21" r="6" fill="#e0ac69" stroke="${OL}" stroke-width="2.5"/><path d="M23 44 Q23 30 33 29 Q43 30 43 44Z" fill="#c0392b" stroke="${OL}" stroke-width="2.5"/><path d="M11 12 Q17 5 23 12" stroke="#6b4226" stroke-width="3" fill="none"/>`,
   potion:() => `<path d="M19 6 H29 V16 Q38 20 38 30 Q38 43 24 43 Q10 43 10 30 Q10 20 19 16Z" fill="#fdfefe" fill-opacity=".5" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M12 28 Q24 24 36 28 Q36 41 24 41 Q12 41 12 28Z" fill="#e74c3c"/><rect x="17" y="2" width="14" height="6" rx="2" fill="#8e5a2b" stroke="${OL}" stroke-width="2"/><path d="M15 22 Q16 18 20 17" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  laurel:() => { let l = ""; for(let i = 0; i < 6; i++){ const t = i / 5, y = 38 - t * 28, x = 15 - Math.sin(t * 2.6) * 7;
+      l += `<ellipse cx="${x - 3}" cy="${y}" rx="5.4" ry="2.4" transform="rotate(${-35 - t * 30} ${x - 3} ${y})" fill="url(#icn-l)" stroke="${OL}" stroke-width="1.1"/><ellipse cx="${x + 3}" cy="${y - 3}" rx="5" ry="2.2" transform="rotate(${45 - t * 40} ${x + 3} ${y - 3})" fill="url(#icn-l)" stroke="${OL}" stroke-width="1.1"/>`;
+      l += `<ellipse cx="${51 - x - 3 + 3}" cy="${y}" rx="5.4" ry="2.4" transform="rotate(${35 + t * 30} ${51 - x} ${y})" fill="url(#icn-l)" stroke="${OL}" stroke-width="1.1"/><ellipse cx="${48 - x - 3}" cy="${y - 3}" rx="5" ry="2.2" transform="rotate(${-45 + t * 40} ${48 - x - 3} ${y - 3})" fill="url(#icn-l)" stroke="${OL}" stroke-width="1.1"/>`; }
+    return `<defs><linearGradient id="icn-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#f4c430"/><stop offset="1" stop-color="#b7860b"/></linearGradient></defs>
+      <path d="M17 42 Q8 30 12 10 M31 42 Q40 30 36 10" stroke="#8a6500" stroke-width="2.4" fill="none" stroke-linecap="round"/>${l}
+      <path d="M17 42 Q24 46 31 42" stroke="#c0392b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`; },
 };
 function ico(name, cls = ""){ return `<svg viewBox="0 0 48 48" class="ico ${cls}" aria-hidden="true">${ICONS[name]()}</svg>`; }
