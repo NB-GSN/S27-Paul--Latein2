@@ -483,7 +483,8 @@ function liberScreen(tab = "tab"){
     [["tiro","🗡️ Tiro (Auswahl)"],["gladiator","⚔️ Gladiator (Eintippen)"]].forEach(([m, n]) => { const b = btn(n, S.mode === m ? "gold small" : "ghost small", () => { S.mode = m; save(); liberScreen("par"); }); r.append(b); });
     body.append(r);
     body.append(el("h3", "", "Ton"));
-    const r2 = el("div", "row"); r2.append(btn(S.sound ? "🔊 an" : "🔇 aus", "ghost small", () => { S.sound = !S.sound; save(); liberScreen("par"); })); body.append(r2);
+    const r2 = el("div", "row"); r2.append(btn(S.sound ? "🔊 Töne an" : "🔇 Töne aus", "ghost small", () => { S.sound = !S.sound; save(); liberScreen("par"); }),
+      btn(S.amb !== false ? "🏟️ Arena-Hintergrundton an" : "🏟️ Arena-Hintergrundton aus", "ghost small", () => { S.amb = S.amb === false; save(); liberScreen("par"); })); body.append(r2);
     body.append(el("h3", "", "Spielstand"));
     body.append(el("p", "small", "Der Spielstand liegt nur im Browser dieses Geräts. Arena-Codes helfen beim Wiedereinstieg."));
     const rb = btn("Spielstand löschen", "ghost small"); confirm2(rb, "Wirklich? Nochmal tippen", () => { localStorage.removeItem(KEY); S = fresh(); startScreen(); });

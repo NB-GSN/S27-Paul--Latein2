@@ -334,16 +334,53 @@ function arenaFX(id, ground){
   }
   return out;
 }
+/* Gladiatorenschule (ludus) in Capua: Säulenhof mit Galerie, Waffenständer, Übungspfählen */
+function ludusBG(train){
+  const o = `stroke="${OL}" stroke-width="2" stroke-linejoin="round"`;
+  let h = `<path d="M380 170 L520 70 Q545 56 568 72 L720 170Z" fill="#9aa7b8" opacity=".75"/><path d="M520 70 Q545 56 568 72 L560 84 Q545 74 530 84Z" fill="#7d8796" opacity=".8"/>
+    <path d="M0 170 Q120 130 260 160 Q330 150 400 170Z" fill="#a9b7a0" opacity=".7"/>`;
+  // Dach mit Ziegeln
+  h += `<rect x="0" y="22" width="800" height="26" fill="#b5462e" ${o}/>${[...Array(41)].map((_, i) => `<path d="M${i * 20} 22 q10 -8 20 0" fill="#c95a3c" stroke="${OL}" stroke-width="1.5"/><path d="M${i * 20 + 10} 26 v20" stroke="#8e3220" stroke-width="2"/>`).join("")}
+    <rect x="0" y="46" width="800" height="8" fill="#e8d2a8" ${o}/>`;
+  // Obergeschoss mit Galerie
+  h += `<rect x="0" y="54" width="800" height="100" fill="#e9b77f"/><rect x="0" y="54" width="800" height="100" fill="url(#lw)" opacity=".5"/>`;
+  h += [...Array(17)].map((_, i) => `<rect x="${i * 50 + 4}" y="62" width="34" height="74" rx="2" fill="#6b3f2a"/>`).join("");
+  if(!train) h += crowdRows(98, 1, 800, 50, 21).replace(/class="crowd c0"/, 'class="crowd c1"');
+  h += `<rect x="0" y="128" width="800" height="10" fill="#f3e3c8" ${o}/>${[...Array(80)].map((_, i) => `<rect x="${i * 10 + 3}" y="138" width="4" height="14" fill="#f3e3c8" stroke="${OL}" stroke-width="1"/>`).join("")}
+    <rect x="0" y="150" width="800" height="8" fill="#d8c3a0" ${o}/>`;
+  h += [...Array(17)].map((_, i) => `<rect x="${i * 50 - 2}" y="58" width="9" height="92" fill="#f3e3c8" stroke="${OL}" stroke-width="1.5"/>`).join("");
+  // Schild LUDUS
+  h += `<g><rect x="300" y="64" width="200" height="40" rx="4" fill="#7b241c" stroke="${OL}" stroke-width="3"/><rect x="306" y="70" width="188" height="28" fill="none" stroke="#f4c430" stroke-width="2"/>
+    <text x="400" y="92" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="17" letter-spacing="2" fill="#f4c430">LVDVS · CAPVA</text></g>`;
+  // Erdgeschoss: Säulengang mit Zellentüren
+  h += `<rect x="0" y="158" width="800" height="120" fill="#e2a96d"/>`;
+  h += [...Array(9)].map((_, i) => { const x = i * 96 + 14; return `<path d="M${x} 278 V200 a34 34 0 0 1 68 0 V278Z" fill="#3b2418" stroke="${OL}" stroke-width="2"/><path d="M${x + 8} 278 V204 a26 26 0 0 1 20 -24" stroke="#5c3a26" stroke-width="3" fill="none"/>
+    ${i % 3 === 1 ? `<path d="M${x + 14} 278 V214 h40 V278" fill="none" stroke="#8e5a2b" stroke-width="4"/>${[0, 1, 2, 3].map(k => `<path d="M${x + 22 + k * 9} 214 V278" stroke="#8e5a2b" stroke-width="3"/>`).join("")}` : ""}`; }).join("");
+  h += [...Array(10)].map((_, i) => { const x = i * 96 - 6; return `<rect x="${x}" y="168" width="22" height="110" fill="#f3e3c8" stroke="${OL}" stroke-width="2"/><rect x="${x + 14}" y="168" width="8" height="110" fill="#000" opacity=".12"/><path d="M${x + 6} 172 V274" stroke="#fff" stroke-width="2" opacity=".6"/>
+    <rect x="${x - 4}" y="160" width="30" height="10" fill="#e8d2a8" stroke="${OL}" stroke-width="2"/><rect x="${x - 3}" y="272" width="28" height="8" fill="#e8d2a8" stroke="${OL}" stroke-width="2"/>`; }).join("");
+  // Fahnen
+  h += [186, 570].map(x => `<path d="M${x} 158 h36 v58 l-18 -10 l-18 10z" fill="#922b21" stroke="${OL}" stroke-width="2"/><circle cx="${x + 18}" cy="182" r="8" fill="none" stroke="#f4c430" stroke-width="3"/><path d="M${x + 12} 182 h12 M${x + 18} 176 v12" stroke="#f4c430" stroke-width="2"/>`).join("");
+  // Waffenständer
+  h += `<g><rect x="86" y="214" width="8" height="64" fill="#6b3f1f" ${o}/><rect x="196" y="214" width="8" height="64" fill="#6b3f1f" ${o}/><rect x="80" y="222" width="130" height="8" fill="#8e5a2b" ${o}/><rect x="80" y="252" width="130" height="7" fill="#8e5a2b" ${o}/>
+    ${[104, 120, 136].map(x => `<path d="M${x} 254 L${x - 3} 196 L${x} 186 L${x + 3} 196Z" fill="#d5dbe0" stroke="${OL}" stroke-width="1.5"/><rect x="${x - 6}" y="250" width="12" height="4" fill="#cd7f32" stroke="${OL}" stroke-width="1"/>`).join("")}
+    <path d="M154 170 v100 M146 180 v-14 M154 176 v-14 M162 180 v-14 M146 180 q8 8 16 0" stroke="#7f8c8d" stroke-width="3" fill="none"/>
+    <circle cx="182" cy="244" r="18" fill="#b9770e" ${o}/><circle cx="182" cy="244" r="6" fill="#d5dbe0" stroke="${OL}" stroke-width="1.5"/></g>`;
+  // Übungspfähle, Amphoren, Trog
+  h += [620, 700].map((x, k) => `<g><rect x="${x}" y="196" width="18" height="84" rx="3" fill="#a0522d" ${o}/><path d="M${x + 5} 204 v70" stroke="#7e4a26" stroke-width="2"/><path d="M${x + 3} ${214 + k * 8} l12 6 M${x + 2} ${236 - k * 6} l13 -5" stroke="#5d3a1a" stroke-width="2"/><rect x="${x - 4}" y="${226}" width="26" height="6" fill="#5d3a1a" ${o}/></g>`).join("");
+  h += [[262, 248], [284, 254]].map(([x, y]) => `<path d="M${x} ${y} q-12 6 -10 18 q2 8 10 10 q8 -2 10 -10 q2 -12 -10 -18z" fill="#c0703a" ${o}/><rect x="${x - 3}" y="${y - 10}" width="6" height="10" fill="#c0703a" ${o}/><path d="M${x - 6} ${y - 6} q-6 4 -2 10 M${x + 6} ${y - 6} q6 4 2 10" stroke="${OL}" stroke-width="2" fill="none"/>`).join("");
+  h += `<path d="M450 258 h90 l-6 20 h-78z" fill="#9e9e9e" ${o}/><rect x="454" y="256" width="82" height="5" fill="#5dade2"/>`;
+  if(train) h += `<g transform="translate(330,206)"><rect x="18" y="20" width="6" height="52" fill="#6b3f1f" ${o}/><ellipse cx="21" cy="24" rx="16" ry="22" fill="#e5c07b" ${o}/><circle cx="21" cy="0" r="10" fill="#e5c07b" ${o}/><path d="M10 14 l22 20 M32 14 l-22 20" stroke="#b9975b" stroke-width="2"/><circle cx="21" cy="26" r="7" fill="none" stroke="#c0392b" stroke-width="3"/></g>`;
+  return h;
+}
 function arenaBG(id){
   const sky = {
-    capua:["#ffcf8b","#fff3d6"], ostia:["#6ec6ff","#d6f0ff"], pompeji:["#ff9a5a","#ffd9a8"], karthago:["#ff7e5f","#feb47b"],
-    germania:["#7f8fa6","#d1d8e0"], palatium:["#5b2c6f","#c39bd3"], colosseum:["#2e86c1","#aed6f1"], training:["#a9dfbf","#eafaf1"],
+    capua:["#8ec9f0","#fdf1d6"], ostia:["#6ec6ff","#d6f0ff"], pompeji:["#ff9a5a","#ffd9a8"], karthago:["#ff7e5f","#feb47b"],
+    germania:["#7f8fa6","#d1d8e0"], palatium:["#5b2c6f","#c39bd3"], colosseum:["#2e86c1","#aed6f1"], training:["#9fd3f5","#fbf3dc"],
   }[id] || ["#87ceeb","#e0f7ff"];
   let mid = "", ground = "#e5c07b", deco = "";
   switch(id){
     case "capua":
-      mid = `<rect x="0" y="210" width="800" height="70" fill="#a0522d"/>${[...Array(40)].map((_, i) => `<rect x="${i * 20}" y="${196 + (i % 2) * 4}" width="16" height="84" rx="3" fill="#8e5a2b" stroke="#5d3a1a" stroke-width="2"/>`).join("")}
-        <path d="M60 196 l40 -30 l40 30z M600 196 l50 -36 l50 36z" fill="#c0392b"/><rect x="66" y="196" width="68" height="20" fill="#f5cba7"/><rect x="606" y="196" width="88" height="20" fill="#f5cba7"/>` + crowdRows(150, 2, 800, 22, 3);
+      mid = ludusBG(false);
       ground = "#e8c58b";
       break;
     case "ostia":
@@ -388,13 +425,14 @@ function arenaBG(id){
       ground = "#e9c98f";
       break;
     case "training":
-      mid = `<rect x="0" y="200" width="800" height="80" fill="#7dcea0"/>${[...Array(12)].map((_, i) => `<circle cx="${i * 80 + 30}" cy="200" r="${40 + (i % 3) * 10}" fill="#27ae60"/>`).join("")}<rect x="0" y="250" width="800" height="30" fill="#8e5a2b"/>`;
-      ground = "#e8c58b";
+      mid = ludusBG(true);
+      ground = "#e3c08a";
       break;
   }
   return `<svg class="arena-bg" viewBox="0 -20 800 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs><linearGradient id="sky-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
     <linearGradient id="gr-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ground}"/><stop offset="1" stop-color="${shade(ground, -30)}"/></linearGradient>
+    <pattern id="lw" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 10 h40 M20 0 v10 M0 10 v10" stroke="#c98f56" stroke-width="1"/></pattern>
     <radialGradient id="tg-${id}"><stop offset="0" stop-color="#ffcf66" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf66" stop-opacity="0"/></radialGradient>
     <radialGradient id="sun-${id}" cx=".5" cy=".1" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     <radialGradient id="vg-${id}" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>

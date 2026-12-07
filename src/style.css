@@ -360,3 +360,4 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .torch{animation:flame .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 .stage.cheering .arm{animation:wave .3s ease-in-out infinite alternate}
 @keyframes wave{to{transform:translateY(-3px)}}
+.dlg .line.old{opacity:.55;transform:scale(.96);transform-origin:left top;animation:none;transition:opacity .3s,transform .3s}

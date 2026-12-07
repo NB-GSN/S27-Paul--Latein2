@@ -15,14 +15,14 @@ function startFight(o){
   const fight = el("div", "fight"); s.append(fight);
   const st = el("div", "stage"); fight.append(st);
   st.append(el("div", "bg", arenaBG(o.bg)));
+  AMB.start(o.bg);
   // HUD
   const foeName = o.foeName || CAST[foe].name;
   const hud = el("div", "hud", `
-    <div class="hp l ${o.training ? "hidden" : ""}"><div class="nm">${o.training ? "" : "Paulus"}</div><div class="bar" id="bp"><div class="lag"></div><div class="fill"></div></div><div class="num" id="np"></div></div>
+    <div class="hp l"><div class="nm">Paulus</div><div class="bar" id="bp"><div class="lag"></div><div class="fill"></div></div><div class="num" id="np"></div></div>
     <div class="mid"><div class="ko-badge">${o.training ? "⏱" : "KO"}</div></div>
     <div class="hp r"><div class="nm">${foeName}</div><div class="bar" id="bf"><div class="lag"></div><div class="fill"></div></div><div class="num" id="nf"></div></div>`);
   st.append(hud);
-  if(o.training) hud.querySelector(".hp.l").classList.remove("hidden"), hud.querySelector(".hp.l").innerHTML = `<div class="nm">Übungsplatz</div><div class="num" id="np"></div>`;
   st.append(el("div", "meter " + (o.training ? "hidden" : ""), `<span class="lab">Kampfruf</span><span class="seg"></span><span class="seg"></span><span class="seg"></span>`));
   st.append(el("div", "combo"));
   const gear = S.gear;
@@ -55,11 +55,11 @@ function updateBars(instant){
     if(instant) b.querySelector(".lag").style.width = pct + "%"; else later(() => b.querySelector(".lag").style.width = pct + "%", 60);
     b.classList.toggle("low", pct < 30);
   };
-  if(!F.training) set("bp", F.paulHP, F.paulMax);
+  set("bp", F.paulHP, F.paulMax);
   set("bf", F.foeHP, F.foeMax);
   const np = document.getElementById("np"), nf = document.getElementById("nf");
-  if(np) np.textContent = F.training ? `Aufgabe ${Math.min(F.qn + 1, F.total)} von ${F.total}` : `${Math.max(0, Math.round(F.paulHP))} / ${F.paulMax}`;
-  if(nf) nf.textContent = F.training ? "" : `${Math.max(0, Math.round(F.foeHP))} / ${F.foeMax}`;
+  if(np) np.textContent = `${Math.max(0, Math.round(F.paulHP))} / ${F.paulMax}`;
+  if(nf) nf.textContent = F.training ? `Aufgabe ${Math.min(F.qn + 1, F.total)} von ${F.total}` : `${Math.max(0, Math.round(F.foeHP))} / ${F.foeMax}`;
   const segs = F.el.st.querySelectorAll(".meter .seg");
   segs.forEach((sg, i) => sg.classList.toggle("on", i < F.meter));
   F.el.st.querySelector(".meter").classList.toggle("full", F.meter >= 3);
@@ -86,6 +86,7 @@ function bubble(side, txt){
 function cheer(){
   const pb = F.el.st.querySelector(".pulla-box"); if(pb) anim(pb, "cheer", 1300);
   F.el.st.classList.add("cheering"); later(() => F.el.st.classList.remove("cheering"), 1500);
+  AMB.swell();
 }
 function setCombo(){
   const c = F.el.st.querySelector(".combo");
@@ -100,7 +101,6 @@ function hurtFoe(dmg, big){
   later(() => { anim(F.el.p2, "hit", 450); spark("foe", dmg); sfx(big ? "big" : "hit"); F.el.st.classList.remove("shake"); void F.el.st.offsetWidth; F.el.st.classList.add("shake"); updateBars(); }, 180);
 }
 function hurtPaul(dmg){
-  if(F.training){ return; }
   F.paulHP = Math.max(0, F.paulHP - dmg);
   anim(F.el.p2, "lunge", 420);
   later(() => { anim(F.el.p1, "hit", 450); spark("paul", dmg); sfx("hit"); F.el.st.classList.remove("shake"); void F.el.st.offsetWidth; F.el.st.classList.add("shake"); updateBars(); }, 180);
@@ -289,13 +289,15 @@ function resolve(q, mode, ok, fb){
     sfx("bad");
     F.combo = 0; F.meter = Math.max(0, F.meter - 1); setCombo();
     addRevenge(q);
-    logError(q.sk, (q.form || q.prompt.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()) + " → " + q.ans.join(" / "));
-    if(F.training){ callout("Daneben!", "small"); }
+    const ansTxt = q.kind === "tap" ? q.ans.map(i => q.tokens[+i]).join(" ") : q.ans.join(" / ");
+    const what = q.form || (q.prompt ? q.prompt : (q.tokens || []).join(" ") + " – " + (q.title || "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    logError(q.sk, what + " → " + ansTxt);
+    if(F.training){ callout(rnd(["Bonk! Der Palus schlägt zurück!","Daneben!","Autsch!"]), "small"); hurtPaul(F.seq ? 10 : 20); }
     else if(F.phase === 2){ F.storm++; hurtPaul(8); }
     else if(mode === "parry"){ hurtPaul(S.mode === "gladiator" ? 14 : 12); }
     else { anim(F.el.p1, "lunge", 400); later(() => { callout("Daneben!", "small"); hurtPaul(6); }, 350); }
     fb.className = "fb bad";
-    fb.innerHTML = `<b>Richtig wäre: <span class="la">${q.ans.join(" / ")}</span></b><br>` + q.explain + `<p class="small">Diese Form kommt später als Rache-Gegner zurück. 💪</p>`;
+    fb.innerHTML = `<b>Richtig wäre: <span class="la">${ansTxt}</span></b><br>` + q.explain + `<p class="small">Diese Form kommt später als Rache-Gegner zurück. 💪</p>`;
     const go = el("div", "go"); go.append(btn("Weiter ▶", "gold", () => nextTurn()));
     fb.append(go);
     F.turn = mode === "parry" ? "paul" : "foe";
@@ -465,6 +467,11 @@ function paulDown(){
   }
   sfx("ko"); F.el.p1.classList.add("ko"); F.el.p2.classList.add("win");
   callout("K.O.", "", 1);
+  if(F.training){
+    later(() => modal(`<h2>Erschöpft!</h2><p>Der Holzpfahl hat dich diesmal geschafft. Atme durch, schau dir im Liber die Tabelle an und versuch es noch einmal.</p><p class="small">Deine Fehler kommen als Rache-Gegner zurück, bis sie sitzen.</p>`,
+      [["Nochmal", "gold", () => startFight(Object.assign({}, F.orig))], ["Zum Übungsplatz", "ghost", () => trainingMenu()]], true), 1600);
+    save(); return;
+  }
   later(() => modal(`<h2>Niederlage – diesmal!</h2><p>${F.el.foeName} war heute stärker. Kein Problem: Jede Form, die du falsch hattest, kommt als Rache-Gegner zurück, bis sie sitzt.</p><p class="small">Tipp: Auf dem Übungsplatz kannst du mit Asinus gezielt trainieren.</p>`,
     [["Nochmal kämpfen", "gold", () => startFight(Object.assign({}, F.orig, {noIntro:true}))], ["Zur Karte", "ghost", () => mapScreen()]], true), 1600);
   save();

@@ -6,7 +6,7 @@ const fresh = () => ({
   v:1, started:false, mode:"tiro", won:{}, denare:0, potions:1,
   gear:{crest:null, shield:null, sword:null, pulla:null, tunic:null}, owned:[],
   skill:{}, revenge:[], errors:[], vocabBad:{}, placement:null, trainDays:[], exam:null, examBest:null,
-  time:0, sound:true, bossWon:false, seenTraining:false, created:Date.now(),
+  time:0, sound:true, amb:true, bossWon:false, seenTraining:false, created:Date.now(),
 });
 let S = fresh();
 function load(){
@@ -85,6 +85,62 @@ const SFX = {
 };
 function sfx(n){ try{ SFX[n] && SFX[n](); }catch(e){} }
 
+/* ---------- Hintergrundton der Arenen (leise, synthetisch) ---------- */
+const AMB = {
+  cur:null, nodes:[], timers:[], master:null, crowdG:null,
+  noiseBuf(a){
+    if(this._buf) return this._buf;
+    const len = a.sampleRate * 3, b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
+    let last = 0;
+    for(let i = 0; i < len; i++){ const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = w * .5 + last * 3; }
+    return (this._buf = b);
+  },
+  layer(a, {type = "bandpass", freq = 600, q = .8, vol = .03, lfo = 0, lfoDepth = 0, sweep = 0, sweepDepth = 0}){
+    const src = a.createBufferSource(); src.buffer = this.noiseBuf(a); src.loop = true;
+    src.playbackRate.value = .9 + Math.random() * .2;
+    const f = a.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = a.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(this.master);
+    if(lfo){ const o = a.createOscillator(), og = a.createGain(); o.frequency.value = lfo; og.gain.value = vol * lfoDepth; o.connect(og); og.connect(g.gain); o.start(); this.nodes.push(o); }
+    if(sweep){ const o = a.createOscillator(), og = a.createGain(); o.frequency.value = sweep; og.gain.value = sweepDepth; o.connect(og); og.connect(f.frequency); o.start(); this.nodes.push(o); }
+    src.start(); this.nodes.push(src);
+    return g;
+  },
+  drone(a, freqs, vol = .012){
+    freqs.forEach(fr => { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = fr; g.gain.value = vol;
+      const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = .1 + Math.random() * .15; lg.gain.value = vol * .6; l.connect(lg); lg.connect(g.gain); l.start();
+      o.connect(g); g.connect(this.master); o.start(); this.nodes.push(o, l); });
+  },
+  every(ms, fn){ const t = setInterval(() => { if(this.cur) try{ fn(); }catch(e){} }, ms); this.timers.push(t); },
+  start(id){
+    if(!S.sound || S.amb === false){ this.stop(); return; }
+    if(this.cur === id) return;
+    this.stop();
+    const a = ac(); if(!a) return;
+    this.cur = id;
+    this.master = a.createGain(); this.master.gain.setValueAtTime(0, a.currentTime); this.master.gain.linearRampToValueAtTime(1, a.currentTime + 2.5); this.master.connect(a.destination);
+    const crowd = (v) => { this.crowdG = this.layer(a, {freq:520, q:.7, vol:v, lfo:.13, lfoDepth:.45}); this.layer(a, {freq:1100, q:1.2, vol:v * .45, lfo:.21, lfoDepth:.5}); };
+    const birds = () => this.every(3800, () => { if(Math.random() < .55){ const f = 2400 + Math.random() * 1400; [0, .12, .24].slice(0, 1 + Math.floor(Math.random() * 3)).forEach(w => tone(f, .07, "sine", .012, w, 600)); } });
+    switch(id){
+      case "ostia": crowd(.018); this.layer(a, {type:"lowpass", freq:500, q:.4, vol:.05, lfo:.09, lfoDepth:.9}); this.every(5200, () => tone(1800, .06, "sine", .008, 0, -600)); break;
+      case "pompeji": crowd(.022); this.layer(a, {type:"lowpass", freq:90, q:.6, vol:.09, lfo:.05, lfoDepth:.6}); break;
+      case "karthago": crowd(.016); this.layer(a, {freq:700, q:1.4, vol:.022, sweep:.07, sweepDepth:350}); this.drone(a, [73.4, 110], .007); break;
+      case "germania": crowd(.012); this.layer(a, {freq:500, q:2, vol:.035, sweep:.09, sweepDepth:380, lfo:.06, lfoDepth:.6}); this.drone(a, [55, 82.4], .008); break;
+      case "palatium": crowd(.012); this.drone(a, [110, 164.8, 220, 277.2], .006); break;
+      case "colosseum": crowd(.03); this.every(1500, () => { tone(62, .35, "sine", .05); tone(58, .3, "sine", .035, .3); }); break;
+      case "training": this.layer(a, {freq:900, q:1.5, vol:.01, sweep:.08, sweepDepth:300}); birds(); break;
+      default: crowd(.02); birds();
+    }
+  },
+  swell(){ if(!this.crowdG || !AC) return; const g = this.crowdG.gain, t = AC.currentTime; g.cancelScheduledValues(t); const v = g.value; g.setValueAtTime(v, t); g.linearRampToValueAtTime(v * 3.2, t + .25); g.linearRampToValueAtTime(v, t + 2); },
+  stop(){
+    this.timers.forEach(clearInterval); this.timers = [];
+    const m = this.master, nodes = this.nodes; this.nodes = []; this.master = null; this.crowdG = null; this.cur = null;
+    if(m && AC){ try{ m.gain.cancelScheduledValues(AC.currentTime); m.gain.setValueAtTime(m.gain.value, AC.currentTime); m.gain.linearRampToValueAtTime(0, AC.currentTime + .6); }catch(e){} }
+    setTimeout(() => { nodes.forEach(n => { try{ n.stop(); }catch(e){} }); try{ m && m.disconnect(); }catch(e){} }, 700);
+  },
+};
+
 /* ---------- Oberfläche ---------- */
 const APP = () => document.getElementById("app");
 function el(tag, cls, html){ const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
@@ -94,6 +150,7 @@ function later(fn, ms){ const t = setTimeout(fn, ms); timers.push(t); return t; 
 function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 function screen(cls){
   clearTimers();
+  if(!screen.keepAmb) AMB.stop();
   const a = APP(); a.innerHTML = ""; window.scrollTo(0, 0);
   const s = el("div", "screen " + (cls || "")); a.append(s); return s;
 }
@@ -121,6 +178,7 @@ function scene(bgId, lines, done, opts = {}){
   const s = screen("scene");
   s.style.padding = "0";
   const bg = el("div", "bgwrap", arenaBG(bgId)); s.append(bg, el("div", "shade"));
+  AMB.start(bgId);
   if(opts.title){ const t = el("div", "", `<div class="title-logo" style="padding-top:24px"><span class="l2">${opts.title}</span>${opts.sub ? `<span class="l3">${opts.sub}</span>` : ""}</div>`); t.style.position = "relative"; s.append(t); }
   const spk = el("div", "speaker"); s.append(spk);
   const d = el("div", "dlg"); s.append(d);
@@ -146,7 +204,9 @@ function scene(bgId, lines, done, opts = {}){
     showSpeaker(who);
     const ln = el("div", "line", `<div class="av">${portraitSVG(who)}</div><div class="bub"><span class="nm" style="color:${c.col}">${c.name}</span>${txt.replace(/Paulus\b/g, "Paulus").replace(/\{N\}/g, daysLeft())}</div>`);
     d.insertBefore(ln, row);
-    const all = d.querySelectorAll(".line"); if(all.length > 3) all[0].remove();
+    const all = [...d.querySelectorAll(".line")];
+    while(all.length > 2) all.shift().remove();
+    all.forEach((l, k) => l.classList.toggle("old", k < all.length - 1));
     if(i >= lines.length) nextBtn.innerHTML = opts.last || "Los geht's! ▶";
     ln.scrollIntoView({behavior:"smooth", block:"end"});
   }
