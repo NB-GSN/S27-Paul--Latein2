@@ -210,12 +210,13 @@ const ARENAS = [
     gloss:{"ludum":"ludus: Gladiatorenschule"},
   },
   { id:"ostia", name:"Ostia", sub:"Die Hafenarena", foe:"hamatus", code:"HAMATUS",
-    skills:["verb","esse"], review:["ao"], hp:150, x:395, y:430,
+    skills:["verb","esse"], review:["ao","vok"], hp:150, x:395, y:430,
     style:"Retiarius", foeLine:"HAMATUS fängt jeden im Netz der Endungen!",
     intro:[
       ["pulla","Ostia, der Hafen Roms! Riechst du das? Fischsoße! Garumius ist sicher auch hier."],
       ["hamatus","Ich bin HAMATUS, der Netzkämpfer! Mit Netz und Dreizack fange ich jeden, der die Personalendungen verwechselt."],
       ["rufus","Denk an die Endungen: <b>-o/-m, -s, -t, -mus, -tis, -nt</b>. Dann kommst du durch jedes Netz."],
+      ["pulla","Und ab jetzt mischt Hamatus auch euer neuestes Thema ein, den <b>Vokativ</b>: Wenn man jemanden anruft, wird <b>-us</b> zu <b>-e</b>: <i>Marce! Serve! Paule!</i> Alle anderen Wörter bleiben wie im Nominativ: <i>Domina! Puer! Amici!</i>"],
     ],
     outro:[
       ["hamatus","Mein Netz … voller Löcher … -mus, -tis, -nt …"],
@@ -231,7 +232,7 @@ const ARENAS = [
     gloss:{"Ostiam":"Ostia (Akk. Ostiam): Hafenstadt Roms"},
   },
   { id:"pompeji", name:"Pompeji", sub:"Arena am Vesuv", foe:"vesuvia", code:"VESUVIA",
-    skills:["praep","pron"], review:["ao","verb"], hp:160, x:500, y:560,
+    skills:["praep","pron"], review:["ao","verb","vok"], hp:160, x:500, y:560,
     style:"Gladiatrix", foeLine:"VESUVIA brennt heißer als der Vulkan!",
     intro:[
       ["vesuvia","Ich bin VESUVIA, die Gladiatorin von Pompeji! Heiß wie der Vulkan hinter mir."],
@@ -252,7 +253,7 @@ const ARENAS = [
     gloss:{"Salve":"salve: Sei gegrüßt! Hallo!"},
   },
   { id:"karthago", name:"Karthago", sub:"Wüstenarena in Afrika", foe:"hanno", code:"HANNO",
-    skills:["dek3"], review:["ao","verb","pron"], hp:170, x:330, y:760,
+    skills:["dek3"], review:["ao","verb","pron","vok"], hp:170, x:330, y:760,
     style:"Elefantenreiter", foeLine:"HANNO ist klein, aber gemein – wie die 3. Deklination!",
     intro:[
       ["hanno","Ich bin HANNO! Klein, schnell und gefährlich. Mein Elefant Bubu hilft mir beim Kämpfen."],
@@ -453,6 +454,9 @@ const EXAM = {
   build:[
     {q:"uxor → Akk. Pl.", a:["uxores"]},
     {q:"servus → Vokativ Sg.", a:["serve"]},
+    {q:"Marcus → Vokativ Sg.", a:["marce"]},
+    {q:"domina → Vokativ Sg.", a:["domina"]},
+    {q:"amicus → Vokativ Pl.", a:["amici"]},
     {q:"audire → 2. Pl. Präsens", a:["auditis"]},
     {q:"tacere → Imperativ Pl.", a:["tacete"]},
     {q:"velle → 3. Pl.", a:["volunt"]},

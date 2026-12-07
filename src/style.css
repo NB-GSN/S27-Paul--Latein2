@@ -361,3 +361,78 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .stage.cheering .arm{animation:wave .3s ease-in-out infinite alternate}
 @keyframes wave{to{transform:translateY(-3px)}}
 .dlg .line.old{opacity:.55;transform:scale(.96);transform-origin:left top;animation:none;transition:opacity .3s,transform .3s}
+
+/* ---------- Menü-Knopf, Menü, Fahrplan, Elternbereich ---------- */
+.screen{padding-bottom:84px}
+.menu-fab{position:fixed;left:12px;bottom:12px;z-index:40;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a2a6a,#1d1230);border:3px solid var(--gold);color:#ffe066;font-size:28px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.menu-fab:active{transform:scale(.94)}
+.menu-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.mitem,.pitem{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);min-height:64px;width:100%}
+.mitem:hover,.pitem:not(:disabled):hover{border-color:var(--gold)}
+.mitem .ic,.pitem .ic{font-size:28px;flex:0 0 auto}
+.mitem b,.pitem b{display:block;font-size:18px;color:var(--ink)}
+.mitem small,.pitem small{display:block;font-size:14px;color:var(--muted);line-height:1.3}
+.warnline{color:#ffb4a8}
+.menu-grid.six{grid-template-columns:repeat(3,1fr)}
+.stand{display:flex;gap:18px;align-items:center;background:rgba(255,255,255,.05);border-radius:16px;padding:14px;margin:10px 0 14px}
+.stand h3{margin:0 0 6px;color:var(--gold)}.stand p{margin:4px 0}
+.ring{--p:0;flex:0 0 auto;width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.12) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--panel)}
+.ring b,.ring small{position:relative}.ring b{font-family:var(--arcade);font-size:28px;color:#ffe066}.ring small{font-size:13px;color:var(--muted)}
+.pday{border-left:4px solid rgba(255,255,255,.2);padding:6px 0 10px 14px;margin:6px 0}
+.pday.today{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(244,196,48,.12),transparent);border-radius:0 12px 12px 0}
+.pday .pd{font-family:var(--arcade);font-style:italic;text-transform:uppercase;color:var(--gold);font-size:18px;margin-bottom:6px}
+.pday:not(.today) .pd{color:var(--muted)}
+.pday .pitem{margin:6px 0;min-height:54px}
+.pday:not(.today) .pitem{opacity:.7}
+.pitem.done{border-color:#2ecc71;background:rgba(46,204,113,.12)}
+.pitem.done b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.4)}
+.pitem.big{border-color:rgba(244,196,48,.6)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.kpi{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-family:var(--arcade);font-style:italic;font-size:30px;color:#ffe066}
+.kpi span{font-size:14px;color:var(--muted)}
+.fazit{background:var(--parch);color:#2b1a0f;border-radius:14px;padding:6px 16px;border:3px solid var(--gold-d)}
+.fazit p{margin:10px 0}
+.skillbar.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto}
+.acts{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:170px;margin:8px 0}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
+.act i{display:block;width:70%;min-height:2px;background:linear-gradient(#ffe066,#e67e22);border-radius:4px 4px 0 0}
+.act b{color:#ffe066;font-size:12px;order:-1}
+.act span{white-space:nowrap;font-size:10px;margin-top:3px}
+.act.today span{color:#ffe066}
+.act small{font-size:10px;min-height:12px}
+.errlist{margin:4px 0 10px;padding-left:20px;font-size:16px}.errlist li{margin:3px 0}
+.dateinp,.savecode{font:inherit;font-size:17px;border-radius:10px;border:2px solid var(--gold-d);background:#fffaf0;color:#2b1a0f;padding:8px 10px}
+.savecode{width:100%;font-family:monospace;font-size:13px;margin:6px 0}
+@media (max-width:600px){
+  .menu-list{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .stand{flex-direction:column;text-align:center}
+  .skillbar.wide{grid-template-columns:1fr 70px;font-size:14px}.skillbar.wide .track{display:none}
+  .act span{font-size:8px}
+}
+@media print{.menu-fab{display:none}}
+@media (max-width:600px){
+  .node .pin{width:40px;height:40px;border-width:3px}
+  .node .lbl{font-size:12px;padding:1px 6px}
+  .node .lbl .nm{display:none}
+  .node .stars{font-size:10px}
+}
+
+/* ---------- Rückmeldung im Kampf als Karte unten ---------- */
+.fb.sheet{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));max-height:44vh;overflow:auto;z-index:45;margin:0;
+  background:#1d1230;box-shadow:0 -6px 30px rgba(0,0,0,.6),0 0 0 3px rgba(0,0,0,.5);animation:sheetup .28s ease-out;font-size:17px;padding:12px 16px}
+.fb.sheet.bad{border:3px solid var(--bad);background:linear-gradient(#2a1222,#1d1230 40%)}
+.fb.sheet.ok{border:3px solid var(--ok);background:linear-gradient(#10291e,#1d1230 60%);max-height:30vh}
+@keyframes sheetup{from{transform:translate(-50%,40px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.sh-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.sh-head small{display:block;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.sh-head .la{font-size:26px;color:#ffe066}
+.sh-x{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--bad);color:#fff;font-weight:bold;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(0,0,0,.4)}
+.sh-x.ok{background:var(--ok)}
+.fb.sheet .go{position:sticky;bottom:-12px;background:linear-gradient(transparent,#1d1230 35%);padding:12px 0 4px;margin-top:6px}
+.fold{margin:8px 0;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 10px}
+.fold summary{cursor:pointer;color:var(--gold);font-weight:bold;min-height:32px;display:flex;align-items:center}
+.fb.tip{border:2px dashed var(--gold);background:rgba(244,196,48,.1)}
+@media (max-width:600px){.fb.sheet{max-height:50vh;font-size:16px}.sh-head .la{font-size:22px}}

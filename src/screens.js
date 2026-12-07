@@ -41,7 +41,7 @@ function startScreen(){
   modes.append(mk("tiro", "🗡️ Tiro", "Anfänger: Formen aus Auswahl antippen, Übersetzungen auswählen, Hinweis bei mehrdeutigen Formen."),
                mk("gladiator", "⚔️ Gladiator", "Klausurtraining: Formen selbst eintippen, Übersetzungen aus Wortkarten bauen (mit Fallen). Mehr Schaden!"));
   c.append(modes);
-  c.append(el("p", "small", "Den Kampfstil kannst du jederzeit im Liber ändern."));
+  c.append(el("p", "small", "Den Kampfstil kannst du jederzeit im Menü ☰ unter „Einstellungen“ ändern."));
   const r2 = el("div", "row"); r2.style.justifyContent = "center"; r2.style.marginTop = "10px";
   if(!S.started) r2.append(btn("⚔️ Abenteuer starten", "gold pulse", () => { ac(); S.started = true; save(); prolog(); }));
   else { const nb = btn("Neues Spiel", "ghost small"); confirm2(nb, "Wirklich alles löschen? Nochmal tippen", () => { localStorage.removeItem(KEY); S = fresh(); startScreen(); }); r2.append(nb); }
@@ -102,21 +102,27 @@ function mapScreen(){
   s.append(el("div", "countdown center", "⏳ " + countdownText()));
   const mw = el("div", "mapwrap"); s.append(mw);
   mw.innerHTML = mapSVG();
-  // Route
+  // Route zwischen den echten Orten, Abzeichen daneben mit Verbindungslinie
   const pts = ARENAS.map(a => MAP_POS[a.id]);
   let route = `<svg class="route" viewBox="0 0 800 900" preserveAspectRatio="none">`;
   for(let i = 1; i < pts.length; i++){
-    const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], mx = (x1 + x2) / 2 + (i % 2 ? 50 : -50), my = (y1 + y2) / 2;
-    const done = i <= next - 0 && S.won[ARENAS[i - 1].id];
-    route += `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" stroke="${done ? "#ffe066" : "#fdf6e3"}" stroke-width="${done ? 7 : 5}" fill="none" stroke-dasharray="${done ? "0" : "12 10"}" opacity=".9"/>`;
+    const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, bend = Math.min(90, L * .35) * (i % 2 ? 1 : -1);
+    const mx = (x1 + x2) / 2 - dy / L * bend, my = (y1 + y2) / 2 + dx / L * bend;
+    const done = S.won[ARENAS[i - 1].id];
+    route += `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" stroke="${done ? "#ffe066" : "#fdf6e3"}" stroke-width="${done ? 6 : 4}" fill="none" stroke-dasharray="${done ? "0" : "10 9"}" opacity=".9"/>`;
   }
+  ARENAS.forEach(a => { const [x, y] = MAP_POS[a.id], [px, py] = MAP_PIN[a.id];
+    route += `<path d="M${x} ${y} L${px} ${py}" stroke="#2b1a0f" stroke-width="3" opacity=".7"/>`; });
+  ARENAS.forEach(a => { const [x, y] = MAP_POS[a.id];
+    route += `<circle cx="${x}" cy="${y}" r="7" fill="${S.won[a.id] ? "#ffe066" : "#c0392b"}" stroke="#fff" stroke-width="2.5"/>`; });
   route += "</svg>"; mw.insertAdjacentHTML("beforeend", route);
   ARENAS.forEach((a, i) => {
-    const [x, y] = MAP_POS[a.id];
+    const [x, y] = MAP_PIN[a.id];
     const won = S.won[a.id], locked = i > next, isNext = i === next;
     const n = el("button", "node" + (locked ? " locked" : "") + (isNext ? " next" : ""));
     n.style.left = (x / 8) + "%"; n.style.top = (y / 9) + "%";
-    n.innerHTML = `<div class="pin">${a.boss ? fighterSVG("invictus").replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"') : fighterSVG(a.foe).replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"')}</div><div class="lbl">${i + 1}. ${a.name}</div>${won ? `<div class="stars">${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
+    n.innerHTML = `<div class="pin">${a.boss ? fighterSVG("invictus").replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"') : fighterSVG(a.foe).replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"')}</div><div class="lbl">${i + 1}.<span class="nm"> ${a.name}</span></div>${won ? `<div class="stars">${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
     n.onclick = () => { sfx("click"); if(locked){ toast(`🔒 Besiege erst ${CAST[ARENAS[i - 1].foe].name} in ${ARENAS[i - 1].name}!`); return; } arenaMenu(a); };
     mw.append(n);
   });
@@ -131,7 +137,10 @@ function mapScreen(){
   g.append(mb("🫏", "Übungsplatz", trainingMenu, !trainedToday && next > 0),
            mb("🏪", "Taberna", shopScreen),
            mb("📜", "Liber", liberScreen),
-           mb("📝", "Generalprobe", examStart, S.bossWon && !S.exam));
+           mb("📝", "Generalprobe", examStart, S.bossWon && !S.exam),
+           mb("🧭", "Fahrplan", planScreen),
+           mb("👪", "Eltern", () => parentScreen("over")));
+  g.classList.add("six");
   if(S.revenge.length) s.append(el("p", "small center", `👊 ${S.revenge.length} Rache-Gegner warten auf dich (Formen, die du schon einmal falsch hattest).`));
 }
 
@@ -432,7 +441,7 @@ function liberScreen(tab = "tab"){
   const c = el("div", "card"); s.append(c);
   c.append(el("h2", "", "📜 Liber – dein Lernbuch"));
   const bar = el("div", "tabsbar noprint"); c.append(bar);
-  [["tab","Tabellen"],["voc","Vokabeln"],["err","Meine Fehler"],["prog","Fortschritt"],["par","Eltern & Einstellungen"]].forEach(([k, n]) => {
+  [["tab","Tabellen"],["voc","Vokabeln"],["err","Meine Fehler"],["prog","Fortschritt"]].forEach(([k, n]) => {
     const b = el("button", k === tab ? "on" : "", n); b.onclick = () => liberScreen(k); bar.append(b);
   });
   const body = el("div"); c.append(body);
@@ -466,6 +475,7 @@ function liberScreen(tab = "tab"){
     });
     body.append(el("h3", "", "Arenen"));
     body.append(el("p", "", ARENAS.map(a => `${a.name}: ${S.won[a.id] ? "★".repeat(S.won[a.id].stars) : "–"}`).join(" · ")));
+    const rp = el("div", "row"); rp.append(btn("🧭 Mein Fahrplan", "gold small", planScreen), btn("👪 Elternbereich", "ghost small", () => parentScreen("over"))); body.append(rp);
     if(S.exam) body.append(el("p", "", `📝 Generalprobe: zuletzt <b>${S.exam.pts} / ${S.exam.max}</b> Punkte (${S.exam.date}), bestes Ergebnis ${S.examBest} Punkte.`));
   }
   if(tab === "par"){
@@ -507,13 +517,13 @@ function examStart(){
 function exam(){
   const E = {a:0, b1:0, b2:0, c:0};
   const MAX = {a:10, b1:4, b2:EXAM.sents.length * 2, c:EXAM.analyze.length + EXAM.build.length};
-  const s = screen(); const c = el("div", "card"); s.append(c);
+  const s = screen("exam"); const c = el("div", "card"); s.append(c);
   // Teil A
   c.append(el("div", "exam-part", "Teil A: Vokabeln"), el("p", "", "Schreibe die deutsche Bedeutung."));
   const words = pickVocab(10, 4, 3);
   vocabRound(c, words, right => { E.a = right; partB(); }, {typed:true});
   function partB(){
-    const s2 = screen(); const c2 = el("div", "card"); s2.append(c2);
+    const s2 = screen("exam"); const c2 = el("div", "card"); s2.append(c2);
     c2.append(el("div", "exam-part", "Teil B: Übersetzung"), el("h3", "", `„${EXAM.title}“`), el("p", "small", EXAM.intro));
     c2.append(el("p", "", "<b>Aufgabe vor der Übersetzung:</b> Markiere im Text alle Prädikate."));
     const box = el("div", "ttext"); c2.append(box);
@@ -542,7 +552,7 @@ function exam(){
     const r = el("div", "row"); r.style.justifyContent = "center"; r.style.marginTop = "10px"; r.append(go); c2.append(r, fb);
   }
   function partB2(){
-    const s3 = screen(); const c3 = el("div", "card"); s3.append(c3);
+    const s3 = screen("exam"); const c3 = el("div", "card"); s3.append(c3);
     c3.append(el("div", "exam-part", "Teil B: Übersetzung"), el("p", "", "Übersetze Satz für Satz (hier oder auf Papier). Dann vergleiche mit der Musterlösung und bewerte dich ehrlich: <b>2</b> = alles richtig, <b>1</b> = kleine Fehler, <b>0</b> = Sinn falsch."));
     let k = 0;
     const work = el("div"); c3.append(work);
@@ -568,7 +578,7 @@ function exam(){
     nx();
   }
   function partC(){
-    const s4 = screen(); const c4 = el("div", "card"); s4.append(c4);
+    const s4 = screen("exam"); const c4 = el("div", "card"); s4.append(c4);
     c4.append(el("div", "exam-part", "Teil C: Grammatik"));
     c4.append(el("h3", "", "1. Bestimme Kasus und Numerus. Gib bei mehrdeutigen Formen alle Möglichkeiten an."));
     const rows = [];
@@ -612,6 +622,7 @@ function exam(){
     const pts = E.a + E.b1 + E.b2 + E.c, max = MAX.a + MAX.b1 + MAX.b2 + MAX.c;
     S.exam = {pts, max, date:today(), parts:E};
     S.examBest = Math.max(S.examBest || 0, pts);
+    S.examHist = (S.examHist || []).concat([{pts, max, date:today()}]).slice(-10);
     S.denare += 20; save();
     const pct = Math.round(pts / max * 100);
     const s5 = screen(); const c5 = el("div", "card"); s5.append(c5);
@@ -661,6 +672,7 @@ function certificate(){
 /* ---------- Boot ---------- */
 function boot(){
   load();
+  initActivity();
   startScreen();
   document.addEventListener("pointerdown", () => ac(), {once:true});
 }

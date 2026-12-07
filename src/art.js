@@ -542,30 +542,67 @@ function arenaBG(id){
     <rect x="0" y="-20" width="800" height="300" fill="url(#sun-${id})"/><rect x="0" y="-20" width="800" height="440" fill="url(#vg-${id})"/></svg>`;
 }
 
-/* ---------- Karte des Imperiums ---------- */
-const MAP_POS = {capua:[505,478], ostia:[330,445], pompeji:[545,575], karthago:[338,772], germania:[440,150], palatium:[392,372], colosseum:[478,338]};
+/* ---------- Karte des Imperiums (echte Küstenlinien, vereinfacht) ----------
+   Projektion: x = (Länge - 1,5) * 38,7   y = (52 - Breite) * 52,9   (viewBox 800 x 900) */
+const GEO = (lon, lat) => [f1((lon - 1.5) * 38.7), f1((52 - lat) * 52.9)];
+const geoPath = pts => "M" + pts.map(([lo, la]) => GEO(lo, la).join(" ")).join(" L") + "Z";
+const COAST = {
+  europa:[[1.5,41.1],[2.2,41.4],[3.2,41.9],[3.1,42.5],[3.2,43.25],[4.0,43.5],[4.8,43.4],[5.35,43.3],[5.9,43.1],[6.6,43.15],[7.25,43.7],[7.5,43.78],[8.2,43.9],[8.9,44.4],[9.8,44.07],[10.3,43.55],[10.5,42.95],[11.1,42.4],[11.8,42.05],[12.25,41.75],[12.6,41.45],[13.05,41.23],[13.6,41.25],[14.0,40.95],[14.25,40.83],[14.33,40.58],[14.75,40.65],[15.0,40.4],[15.3,40.0],[15.65,40.0],[15.8,39.6],[16.05,39.0],[16.2,38.75],[15.85,38.6],[15.65,38.25],[15.65,37.95],[16.1,37.92],[16.55,38.4],[17.1,38.9],[17.13,39.1],[17.0,39.45],[16.55,39.7],[16.8,40.35],[17.24,40.47],[17.9,40.3],[18.37,39.8],[18.5,40.15],[17.95,40.63],[17.2,40.98],[16.87,41.13],[16.0,41.45],[15.92,41.63],[16.18,41.9],[15.5,41.92],[15.0,42.0],[14.2,42.46],[13.85,42.9],[13.5,43.62],[12.6,44.05],[12.3,44.5],[12.35,45.0],[12.3,45.44],[13.0,45.65],[13.75,45.65],[13.6,45.1],[13.85,44.85],[14.3,45.3],[15.2,44.2],[16.45,43.5],[18.1,42.65],[18.7,42.4],[19.4,41.85],[19.45,41.3],[19.4,40.45],[20.0,39.7],[20.7,39.0],[21.1,38.4],[21.6,38.2],[22.2,38.1],[22.2,52.2],[1.5,52.2]],
+  africa:[[1.5,36.6],[2.9,36.8],[5.1,36.75],[6.6,37.0],[7.75,36.9],[8.6,36.95],[9.8,37.3],[10.2,37.1],[10.3,36.85],[10.55,36.75],[11.05,37.05],[10.6,36.45],[10.75,35.8],[11.05,35.25],[11.2,34.9],[1.5,34.9]],
+  sicilia:[[12.45,37.8],[12.5,38.02],[13.35,38.12],[14.0,38.03],[15.1,38.15],[15.6,38.26],[15.29,37.85],[15.1,37.5],[15.3,37.07],[15.1,36.68],[14.5,36.78],[14.25,37.06],[13.58,37.28],[13.08,37.5],[12.6,37.65]],
+  sardinia:[[9.2,41.24],[9.5,40.92],[9.75,40.5],[9.65,39.9],[9.55,39.15],[9.1,39.2],[8.65,38.9],[8.4,39.1],[8.5,39.9],[8.4,40.55],[8.22,40.95],[8.7,40.92]],
+  corsica:[[9.35,43.0],[9.45,42.7],[9.55,42.1],[9.28,41.59],[9.15,41.39],[8.8,41.55],[8.73,41.92],[8.6,42.3],[8.75,42.57],[9.1,42.7]],
+  mallorca:[[2.35,39.6],[3.0,39.95],[3.45,39.75],[3.25,39.35],[2.75,39.35]],
+};
+const RIVERS = {
+  rhenus:[[9.5,47.55],[7.6,47.56],[7.75,48.58],[8.47,49.49],[8.27,50.0],[7.6,50.36],[7.1,50.73],[6.96,50.94],[6.6,51.8],[6.3,52.2]],
+  danuvius:[[8.5,47.95],[10.0,48.4],[12.1,49.0],[13.45,48.57],[16.37,48.2],[18.9,47.8],[19.05,47.5],[18.9,46.0],[19.5,45.2],[20.45,44.8],[22.2,44.6]],
+  padus:[[7.65,45.07],[9.7,45.05],[10.8,45.0],[11.6,44.95],[12.4,44.95]],
+  tiberis:[[12.25,41.74],[12.48,41.9],[12.4,42.5],[12.25,43.0],[12.1,43.5]],
+  rhodanus:[[4.75,43.5],[4.8,44.5],[4.85,45.75],[6.1,46.2]],
+};
+/* echte Orte (Punkt auf der Karte) und Stelle des Arena-Abzeichens */
+const MAP_POS = {
+  capua:GEO(14.21, 41.11), ostia:GEO(12.29, 41.73), pompeji:GEO(14.49, 40.75), karthago:GEO(10.32, 36.85),
+  germania:GEO(8.27, 50.0), palatium:GEO(12.485, 41.889), colosseum:GEO(12.492, 41.890),
+};
+const MAP_PIN = {capua:[628, 548], ostia:[372, 612], pompeji:[468, 690], karthago:[452, 838], germania:[345, 150], palatium:[352, 508], colosseum:[560, 448]};
+const MAP_TOWN = {capua:"Capua", ostia:"Ostia", pompeji:"Pompeji", karthago:"Karthago", germania:"Mogontiacum", palatium:"Roma", colosseum:"Roma"};
+function italiaPath(){
+  const e = COAST.europa, a = e.findIndex(p => p[0] === 7.5 && p[1] === 43.78), b = e.findIndex(p => p[0] === 13.75 && p[1] === 45.65);
+  return geoPath(e.slice(a, b + 1).concat([[13.7,46.5],[12.0,47.0],[10.5,46.9],[9.0,46.5],[7.0,46.0],[6.9,45.0]]));
+}
 function mapSVG(){
-  const land = "#ecd9a8", coast = "#b9975b";
+  const land = "#ecd9a8", coast = "#9c7a45";
+  const isl = ["sicilia", "sardinia", "corsica", "mallorca"].map(k => `<path d="${geoPath(COAST[k])}" fill="${land}" stroke="${coast}" stroke-width="3" stroke-linejoin="round"/>`).join("");
+  const rivers = Object.values(RIVERS).map(r => `<path d="M${r.map(([a, b]) => GEO(a, b).join(" ")).join(" L")}" stroke="#5dade2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  const alps = [[6.4,45.3],[7.0,45.9],[7.8,46.0],[8.6,46.4],[9.5,46.4],[10.4,46.5],[11.3,46.6],[12.2,46.5],[13.0,46.4],[13.8,46.3],[7.2,44.6],[6.9,45.0]].map(([lo, la], i) => { const [x, y] = GEO(lo, la); return `<path d="M${f1(x - 15)} ${f1(y + 10)} L${x} ${f1(y - 14)} L${f1(x + 15)} ${f1(y + 10)}Z" fill="#c9b48a" stroke="${coast}" stroke-width="1.5"/><path d="M${f1(x - 5)} ${f1(y - 6)} L${x} ${f1(y - 14)} L${f1(x + 5)} ${f1(y - 6)}Z" fill="#fff"/>`; }).join("");
+  const apen = [[10.6,44.2],[11.6,43.8],[12.6,43.2],[13.2,42.6],[13.9,42.0],[15.0,41.2],[15.8,40.6],[16.2,39.7]].map(([lo, la]) => { const [x, y] = GEO(lo, la); return `<path d="M${f1(x - 10)} ${f1(y + 6)} L${x} ${f1(y - 9)} L${f1(x + 10)} ${f1(y + 6)}Z" fill="#d6c191" stroke="${coast}" stroke-width="1.2"/>`; }).join("");
+  const [vx, vy] = GEO(14.43, 40.82);
+  const forest = [[9.5,49.6],[10.6,50.6],[11.8,50.0],[12.8,50.8],[9.0,51.3],[13.9,49.9],[11.0,51.6]].map(([lo, la]) => { const [x, y] = GEO(lo, la); return `<circle cx="${x}" cy="${y}" r="11" fill="#7daa6a" stroke="#4e7a3c" stroke-width="1.5"/><circle cx="${f1(x + 14)}" cy="${f1(y + 6)}" r="9" fill="#8bbb76" stroke="#4e7a3c" stroke-width="1.5"/>`; }).join("");
+  const limes = [[6.6,51.8],[7.1,50.73],[7.7,50.3],[8.7,50.4],[9.0,49.6],[9.6,48.9],[10.6,49.0],[11.9,49.0],[12.1,49.0]];
+  const lbl = (t, lo, la, sz, rot = 0, col = "#7e5109", sp = 4) => { const [x, y] = GEO(lo, la); return `<text x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" letter-spacing="${sp}" fill="${col}" ${rot ? `transform="rotate(${rot} ${x} ${y})"` : ""}>${t}</text>`; };
+  const [rx, ry] = GEO(12.49, 41.89);
   return `<svg viewBox="0 0 800 900" class="mapsvg" aria-hidden="true">
     <defs><pattern id="waves" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M0 15 q15 -10 30 0 t30 0" stroke="#5dade2" stroke-width="2" fill="none" opacity=".5"/></pattern>
     <radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>
     <rect width="800" height="900" fill="#2e86c1"/><rect width="800" height="900" fill="url(#waves)"/>
-    <path d="M0 0 H800 V250 Q760 260 720 300 Q690 330 660 300 Q640 270 600 280 Q560 300 520 270 Q500 250 470 252 L330 258 Q300 280 270 300 Q230 330 190 300 Q150 280 120 320 Q80 360 40 330 Q20 320 0 330Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M330 258 Q340 300 360 340 Q380 380 410 420 Q440 460 470 500 Q500 540 520 580 Q530 610 520 640 Q540 660 560 640 Q575 615 572 590 Q600 580 640 572 Q660 560 648 544 Q620 540 600 520 Q570 490 555 460 Q530 420 505 380 Q485 340 478 300 L470 252Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M462 676 L548 664 L520 726 Q490 712 462 676Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M280 380 Q300 370 306 400 Q300 430 286 428 Q274 410 280 380Z M278 450 Q304 440 308 480 Q306 530 286 530 Q268 500 278 450Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M660 600 Q700 560 760 580 Q800 590 800 600 V760 Q760 740 740 700 Q720 670 700 690 Q680 660 660 600Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M0 760 Q80 740 160 760 Q240 780 300 760 Q330 740 352 748 Q372 772 400 780 Q500 800 600 790 Q700 780 800 800 V900 H0Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <g font-family="Georgia,serif" font-style="italic" fill="#7e5109" opacity=".85">
-      <text x="430" y="70" font-size="30" text-anchor="middle" letter-spacing="6">GERMANIA</text>
-      <text x="150" y="220" font-size="26" letter-spacing="4">GALLIA</text>
-      <text x="500" y="350" font-size="22" letter-spacing="3" transform="rotate(52 500 350)">ITALIA</text>
-      <text x="560" y="860" font-size="28" letter-spacing="6">AFRICA</text>
-      <text x="700" y="650" font-size="18" letter-spacing="2">GRAECIA</text>
+    <path d="${geoPath(COAST.europa)}" fill="${land}" stroke="${coast}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${italiaPath()}" fill="#f7e8bf"/>
+    <path d="${geoPath(COAST.africa)}" fill="${land}" stroke="${coast}" stroke-width="3" stroke-linejoin="round"/>${isl}
+    ${forest}${rivers}<path d="M${limes.map(([a, b]) => GEO(a, b).join(" ")).join(" L")}" stroke="#a04000" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+    ${alps}${apen}
+    <path d="M${f1(vx - 14)} ${f1(vy + 8)} L${f1(vx - 4)} ${f1(vy - 10)} L${f1(vx + 4)} ${f1(vy - 10)} L${f1(vx + 14)} ${f1(vy + 8)}Z" fill="#8d6e63" stroke="#4e342e" stroke-width="2"/><path d="M${f1(vx - 4)} ${f1(vy - 10)} q4 -14 10 -22 M${vx} ${f1(vy - 12)} q-6 -10 -2 -20" stroke="#bdc3c7" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+    <g font-family="Georgia,serif" font-style="italic" opacity=".88">
+      ${lbl("GERMANIA", 12.2, 51.2, 28)}${lbl("GALLIA", 4.2, 46.8, 26)}${lbl("ITALIA", 13.6, 42.55, 22, 52, "#7e5109", 3)}
+      ${lbl("AFRICA", 6.2, 35.6, 28, 0, "#7e5109", 6)}${lbl("PANNONIA", 18.6, 46.9, 17, 0, "#7e5109", 3)}${lbl("ALPES", 9.8, 47.05, 15, 0, "#7e5109", 5)}
+      ${lbl("SICILIA", 14.0, 37.55, 13, 0, "#7e5109", 2)}${lbl("SARDINIA", 9.0, 40.1, 11, -80, "#7e5109", 1)}${lbl("CORSICA", 9.1, 42.25, 10, -80, "#7e5109", 1)}
+      ${lbl("MARE NOSTRUM", 5.6, 39.2, 26, 0, "#d6eaf8", 7)}${lbl("MARE ADRIATICUM", 15.6, 42.9, 13, -38, "#d6eaf8", 2)}${lbl("MARE TYRRHENUM", 11.6, 39.6, 15, 0, "#d6eaf8", 3)}
+      ${lbl("Rhenus", 6.8, 49.3, 12, -75, "#1f618d", 1)}${lbl("Danuvius", 14.8, 48.75, 12, -8, "#1f618d", 1)}${lbl("Limes", 9.9, 49.35, 11, -4, "#a04000", 1)}
     </g>
-    <text x="200" y="620" font-family="Georgia,serif" font-style="italic" font-size="26" fill="#d6eaf8" opacity=".8" letter-spacing="8">MARE NOSTRUM</text>
-    <g transform="translate(110,470)"><circle r="40" fill="none" stroke="#f4d03f" stroke-width="3"/><path d="M0 -50 L8 0 L0 50 L-8 0Z" fill="#f4d03f"/><path d="M-50 0 L0 8 L50 0 L0 -8Z" fill="#fdebd0"/><text y="-56" text-anchor="middle" font-size="16" fill="#f4d03f" font-family="Georgia">N</text></g>
-    <g class="mship" transform="translate(240,690)"><path d="M0 0 h50 l-8 12 h-34z" fill="#6e2c00"/><path d="M24 0 v-34 l22 22 h-22" fill="#fdfefe" stroke="#4a2c17" stroke-width="2"/></g>
+    <g transform="translate(${GEO(3.3, 37.8).join(",")})"><circle r="34" fill="none" stroke="#f4d03f" stroke-width="3"/><path d="M0 -44 L7 0 L0 44 L-7 0Z" fill="#f4d03f"/><path d="M-44 0 L0 7 L44 0 L0 -7Z" fill="#fdebd0"/><text y="-50" text-anchor="middle" font-size="15" fill="#f4d03f" font-family="Georgia">N</text></g>
+    <g class="mship" transform="translate(${GEO(6.6, 41.2).join(",")})"><path d="M0 0 h50 l-8 12 h-34z" fill="#6e2c00"/><path d="M24 0 v-34 l22 22 h-22" fill="#fdfefe" stroke="#4a2c17" stroke-width="2"/></g>
+    <g><circle cx="${rx}" cy="${ry}" r="9" fill="#c0392b" stroke="#fff" stroke-width="3"/><text x="${f1(rx + 14)}" y="${f1(ry + 22)}" font-family="Georgia,serif" font-weight="bold" font-size="17" fill="#7b241c">ROMA</text></g>
     <rect width="800" height="900" fill="url(#vign)"/>
   </svg>`;
 }

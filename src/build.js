@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const src = p => fs.readFileSync(path.join(__dirname, p), "utf8");
-const FILES = ["data.js", "grammar.js", "art.js", "core.js", "fight.js", "screens.js"];
+const FILES = ["data.js", "grammar.js", "art.js", "core.js", "fight.js", "hub.js", "screens.js"];
 const html = '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
   src("head.html").replace("</style>", src("style.css") + "</style>") +

@@ -10,7 +10,7 @@ function startFight(o){
     paulMax:100, foeMax:100, meter:0, combo:0, errors:0, correct:0, qn:0, turn:"foe", saved:false, phase:1,
     usedCries:[], storm:0, log:[], start:Date.now(),
   }, o);
-  F.orig = o; F.paulHP = F.paulMax; F.foeHP = F.foeMax;
+  F.orig = o; if(!o.training) F.paulMax += S.hpExtra || 0; F.paulHP = F.paulMax; F.foeHP = F.foeMax;
   const s = screen("fight"); s.style.padding = "0";
   const fight = el("div", "fight"); s.append(fight);
   const st = el("div", "stage"); fight.append(st);
@@ -166,7 +166,7 @@ function ask(q, mode){
   // Aktionen
   const act = el("div", "actions");
   const tip = el("button", "abtn", `<span class="ic">🐔</span>Pullas Tipp`);
-  tip.onclick = () => { sfx("click"); q.helped = true; fb.className = "fb ok"; fb.innerHTML = `<b>Pulla:</b> ${q.hint}`; };
+  tip.onclick = () => { sfx("click"); q.helped = true; fb.className = "fb ok tip"; fb.innerHTML = `<b>Pulla:</b> ${q.hint}`; };
   const tab = el("button", "abtn", `<span class="ic">📜</span>Tabula`);
   tab.onclick = () => { sfx("click"); q.helped = true; modal(`<h2>Tabula</h2>${(TABULA[q.sk] || TABULA.ao)()}`, [["Zurück in den Kampf", "gold"]]); };
   act.append(tip, tab);
@@ -279,8 +279,8 @@ function resolve(q, mode, ok, fb){
       if(F.combo === 3 || F.meter === 3) later(() => { cheer(); }, 400);
     }
     const amb = q.ans.length > 1 ? `<b>Stark, auch die Mehrdeutigkeit erkannt!</b> ` : "";
-    fb.className = "fb ok"; fb.innerHTML = amb + q.explain.replace(/<table[\s\S]*<\/table>/, "");
-    if(q.ans.length > 1){ fb.innerHTML = amb + q.explain; }
+    fb.className = "fb ok sheet"; fb.innerHTML = `<div class="sh-head"><span class="sh-x ok">✓</span><div>${amb || "<b>Richtig!</b>"} ${q.explain.replace(/<table[\s\S]*<\/table>/, "")}</div></div>`;
+    showStage();
     F.turn = mode === "parry" ? "paul" : "foe";
     const wait = q.ans.length > 1 ? 2200 : 1300;
     later(() => { if(F.meter >= 3 && !F.training && F.phase === 1 && !F._toldSuper){ F._toldSuper = true; bubble("l", "Kampfruf bereit! ⚡"); } nextTurn(); }, wait);
@@ -296,13 +296,13 @@ function resolve(q, mode, ok, fb){
     else if(F.phase === 2){ F.storm++; hurtPaul(8); }
     else if(mode === "parry"){ hurtPaul(S.mode === "gladiator" ? 14 : 12); }
     else { anim(F.el.p1, "lunge", 400); later(() => { callout("Daneben!", "small"); hurtPaul(6); }, 350); }
-    fb.className = "fb bad";
-    fb.innerHTML = `<b>Richtig wäre: <span class="la">${ansTxt}</span></b><br>` + q.explain + `<p class="small">Diese Form kommt später als Rache-Gegner zurück. 💪</p>`;
-    const go = el("div", "go"); go.append(btn("Weiter ▶", "gold", () => nextTurn()));
+    fb.className = "fb bad sheet";
+    fb.innerHTML = `<div class="sh-head"><span class="sh-x">✗</span><div><small>Richtig wäre</small><b class="la">${ansTxt}</b></div></div>` + foldTables(q.explain) + `<p class="small">Diese Form kommt später als Rache-Gegner zurück. 💪</p>`;
+    const go = el("div", "go"); go.append(btn("Weiter ▶", "gold", () => { fb.className = "fb hidden"; nextTurn(); }));
     fb.append(go);
     F.turn = mode === "parry" ? "paul" : "foe";
     save();
-    later(() => fb.scrollIntoView({behavior:"smooth", block:"nearest"}), 100);
+    showStage();
   }
   save();
 }
@@ -453,6 +453,16 @@ function finaleSentence(){
     });
     body.scrollIntoView({behavior:"smooth", block:"nearest"});
   }
+}
+
+/* Rückmeldung als Karte am unteren Rand; die Arena bleibt oben sichtbar */
+function foldTables(html){
+  return html.replace(/(<table[\s\S]*<\/table>)/, `<details class="fold"><summary>📜 Tabelle ansehen</summary>$1</details>`);
+}
+function showStage(){
+  const st = F && F.el && F.el.st; if(!st) return;
+  const top = st.getBoundingClientRect().top + window.scrollY;
+  if(window.scrollY > top + 10) window.scrollTo({top, behavior:"smooth"});
 }
 
 /* ---------- Kampfende ---------- */

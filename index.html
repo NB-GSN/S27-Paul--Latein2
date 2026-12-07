@@ -374,6 +374,81 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .stage.cheering .arm{animation:wave .3s ease-in-out infinite alternate}
 @keyframes wave{to{transform:translateY(-3px)}}
 .dlg .line.old{opacity:.55;transform:scale(.96);transform-origin:left top;animation:none;transition:opacity .3s,transform .3s}
+
+/* ---------- Menü-Knopf, Menü, Fahrplan, Elternbereich ---------- */
+.screen{padding-bottom:84px}
+.menu-fab{position:fixed;left:12px;bottom:12px;z-index:40;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a2a6a,#1d1230);border:3px solid var(--gold);color:#ffe066;font-size:28px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.menu-fab:active{transform:scale(.94)}
+.menu-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.mitem,.pitem{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);min-height:64px;width:100%}
+.mitem:hover,.pitem:not(:disabled):hover{border-color:var(--gold)}
+.mitem .ic,.pitem .ic{font-size:28px;flex:0 0 auto}
+.mitem b,.pitem b{display:block;font-size:18px;color:var(--ink)}
+.mitem small,.pitem small{display:block;font-size:14px;color:var(--muted);line-height:1.3}
+.warnline{color:#ffb4a8}
+.menu-grid.six{grid-template-columns:repeat(3,1fr)}
+.stand{display:flex;gap:18px;align-items:center;background:rgba(255,255,255,.05);border-radius:16px;padding:14px;margin:10px 0 14px}
+.stand h3{margin:0 0 6px;color:var(--gold)}.stand p{margin:4px 0}
+.ring{--p:0;flex:0 0 auto;width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.12) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--panel)}
+.ring b,.ring small{position:relative}.ring b{font-family:var(--arcade);font-size:28px;color:#ffe066}.ring small{font-size:13px;color:var(--muted)}
+.pday{border-left:4px solid rgba(255,255,255,.2);padding:6px 0 10px 14px;margin:6px 0}
+.pday.today{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(244,196,48,.12),transparent);border-radius:0 12px 12px 0}
+.pday .pd{font-family:var(--arcade);font-style:italic;text-transform:uppercase;color:var(--gold);font-size:18px;margin-bottom:6px}
+.pday:not(.today) .pd{color:var(--muted)}
+.pday .pitem{margin:6px 0;min-height:54px}
+.pday:not(.today) .pitem{opacity:.7}
+.pitem.done{border-color:#2ecc71;background:rgba(46,204,113,.12)}
+.pitem.done b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.4)}
+.pitem.big{border-color:rgba(244,196,48,.6)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.kpi{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-family:var(--arcade);font-style:italic;font-size:30px;color:#ffe066}
+.kpi span{font-size:14px;color:var(--muted)}
+.fazit{background:var(--parch);color:#2b1a0f;border-radius:14px;padding:6px 16px;border:3px solid var(--gold-d)}
+.fazit p{margin:10px 0}
+.skillbar.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto}
+.acts{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:170px;margin:8px 0}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
+.act i{display:block;width:70%;min-height:2px;background:linear-gradient(#ffe066,#e67e22);border-radius:4px 4px 0 0}
+.act b{color:#ffe066;font-size:12px;order:-1}
+.act span{white-space:nowrap;font-size:10px;margin-top:3px}
+.act.today span{color:#ffe066}
+.act small{font-size:10px;min-height:12px}
+.errlist{margin:4px 0 10px;padding-left:20px;font-size:16px}.errlist li{margin:3px 0}
+.dateinp,.savecode{font:inherit;font-size:17px;border-radius:10px;border:2px solid var(--gold-d);background:#fffaf0;color:#2b1a0f;padding:8px 10px}
+.savecode{width:100%;font-family:monospace;font-size:13px;margin:6px 0}
+@media (max-width:600px){
+  .menu-list{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .stand{flex-direction:column;text-align:center}
+  .skillbar.wide{grid-template-columns:1fr 70px;font-size:14px}.skillbar.wide .track{display:none}
+  .act span{font-size:8px}
+}
+@media print{.menu-fab{display:none}}
+@media (max-width:600px){
+  .node .pin{width:40px;height:40px;border-width:3px}
+  .node .lbl{font-size:12px;padding:1px 6px}
+  .node .lbl .nm{display:none}
+  .node .stars{font-size:10px}
+}
+
+/* ---------- Rückmeldung im Kampf als Karte unten ---------- */
+.fb.sheet{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));max-height:44vh;overflow:auto;z-index:45;margin:0;
+  background:#1d1230;box-shadow:0 -6px 30px rgba(0,0,0,.6),0 0 0 3px rgba(0,0,0,.5);animation:sheetup .28s ease-out;font-size:17px;padding:12px 16px}
+.fb.sheet.bad{border:3px solid var(--bad);background:linear-gradient(#2a1222,#1d1230 40%)}
+.fb.sheet.ok{border:3px solid var(--ok);background:linear-gradient(#10291e,#1d1230 60%);max-height:30vh}
+@keyframes sheetup{from{transform:translate(-50%,40px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.sh-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.sh-head small{display:block;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.sh-head .la{font-size:26px;color:#ffe066}
+.sh-x{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--bad);color:#fff;font-weight:bold;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(0,0,0,.4)}
+.sh-x.ok{background:var(--ok)}
+.fb.sheet .go{position:sticky;bottom:-12px;background:linear-gradient(transparent,#1d1230 35%);padding:12px 0 4px;margin-top:6px}
+.fold{margin:8px 0;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 10px}
+.fold summary{cursor:pointer;color:var(--gold);font-weight:bold;min-height:32px;display:flex;align-items:center}
+.fb.tip{border:2px dashed var(--gold);background:rgba(244,196,48,.1)}
+@media (max-width:600px){.fb.sheet{max-height:50vh;font-size:16px}.sh-head .la{font-size:22px}}
 </style>
 
 </head>
@@ -594,12 +669,13 @@ const ARENAS = [
     gloss:{"ludum":"ludus: Gladiatorenschule"},
   },
   { id:"ostia", name:"Ostia", sub:"Die Hafenarena", foe:"hamatus", code:"HAMATUS",
-    skills:["verb","esse"], review:["ao"], hp:150, x:395, y:430,
+    skills:["verb","esse"], review:["ao","vok"], hp:150, x:395, y:430,
     style:"Retiarius", foeLine:"HAMATUS fängt jeden im Netz der Endungen!",
     intro:[
       ["pulla","Ostia, der Hafen Roms! Riechst du das? Fischsoße! Garumius ist sicher auch hier."],
       ["hamatus","Ich bin HAMATUS, der Netzkämpfer! Mit Netz und Dreizack fange ich jeden, der die Personalendungen verwechselt."],
       ["rufus","Denk an die Endungen: <b>-o/-m, -s, -t, -mus, -tis, -nt</b>. Dann kommst du durch jedes Netz."],
+      ["pulla","Und ab jetzt mischt Hamatus auch euer neuestes Thema ein, den <b>Vokativ</b>: Wenn man jemanden anruft, wird <b>-us</b> zu <b>-e</b>: <i>Marce! Serve! Paule!</i> Alle anderen Wörter bleiben wie im Nominativ: <i>Domina! Puer! Amici!</i>"],
     ],
     outro:[
       ["hamatus","Mein Netz … voller Löcher … -mus, -tis, -nt …"],
@@ -615,7 +691,7 @@ const ARENAS = [
     gloss:{"Ostiam":"Ostia (Akk. Ostiam): Hafenstadt Roms"},
   },
   { id:"pompeji", name:"Pompeji", sub:"Arena am Vesuv", foe:"vesuvia", code:"VESUVIA",
-    skills:["praep","pron"], review:["ao","verb"], hp:160, x:500, y:560,
+    skills:["praep","pron"], review:["ao","verb","vok"], hp:160, x:500, y:560,
     style:"Gladiatrix", foeLine:"VESUVIA brennt heißer als der Vulkan!",
     intro:[
       ["vesuvia","Ich bin VESUVIA, die Gladiatorin von Pompeji! Heiß wie der Vulkan hinter mir."],
@@ -636,7 +712,7 @@ const ARENAS = [
     gloss:{"Salve":"salve: Sei gegrüßt! Hallo!"},
   },
   { id:"karthago", name:"Karthago", sub:"Wüstenarena in Afrika", foe:"hanno", code:"HANNO",
-    skills:["dek3"], review:["ao","verb","pron"], hp:170, x:330, y:760,
+    skills:["dek3"], review:["ao","verb","pron","vok"], hp:170, x:330, y:760,
     style:"Elefantenreiter", foeLine:"HANNO ist klein, aber gemein – wie die 3. Deklination!",
     intro:[
       ["hanno","Ich bin HANNO! Klein, schnell und gefährlich. Mein Elefant Bubu hilft mir beim Kämpfen."],
@@ -837,6 +913,9 @@ const EXAM = {
   build:[
     {q:"uxor → Akk. Pl.", a:["uxores"]},
     {q:"servus → Vokativ Sg.", a:["serve"]},
+    {q:"Marcus → Vokativ Sg.", a:["marce"]},
+    {q:"domina → Vokativ Sg.", a:["domina"]},
+    {q:"amicus → Vokativ Pl.", a:["amici"]},
     {q:"audire → 2. Pl. Präsens", a:["auditis"]},
     {q:"tacere → Imperativ Pl.", a:["tacete"]},
     {q:"velle → 3. Pl.", a:["volunt"]},
@@ -1834,30 +1913,67 @@ function arenaBG(id){
     <rect x="0" y="-20" width="800" height="300" fill="url(#sun-${id})"/><rect x="0" y="-20" width="800" height="440" fill="url(#vg-${id})"/></svg>`;
 }
 
-/* ---------- Karte des Imperiums ---------- */
-const MAP_POS = {capua:[505,478], ostia:[330,445], pompeji:[545,575], karthago:[338,772], germania:[440,150], palatium:[392,372], colosseum:[478,338]};
+/* ---------- Karte des Imperiums (echte Küstenlinien, vereinfacht) ----------
+   Projektion: x = (Länge - 1,5) * 38,7   y = (52 - Breite) * 52,9   (viewBox 800 x 900) */
+const GEO = (lon, lat) => [f1((lon - 1.5) * 38.7), f1((52 - lat) * 52.9)];
+const geoPath = pts => "M" + pts.map(([lo, la]) => GEO(lo, la).join(" ")).join(" L") + "Z";
+const COAST = {
+  europa:[[1.5,41.1],[2.2,41.4],[3.2,41.9],[3.1,42.5],[3.2,43.25],[4.0,43.5],[4.8,43.4],[5.35,43.3],[5.9,43.1],[6.6,43.15],[7.25,43.7],[7.5,43.78],[8.2,43.9],[8.9,44.4],[9.8,44.07],[10.3,43.55],[10.5,42.95],[11.1,42.4],[11.8,42.05],[12.25,41.75],[12.6,41.45],[13.05,41.23],[13.6,41.25],[14.0,40.95],[14.25,40.83],[14.33,40.58],[14.75,40.65],[15.0,40.4],[15.3,40.0],[15.65,40.0],[15.8,39.6],[16.05,39.0],[16.2,38.75],[15.85,38.6],[15.65,38.25],[15.65,37.95],[16.1,37.92],[16.55,38.4],[17.1,38.9],[17.13,39.1],[17.0,39.45],[16.55,39.7],[16.8,40.35],[17.24,40.47],[17.9,40.3],[18.37,39.8],[18.5,40.15],[17.95,40.63],[17.2,40.98],[16.87,41.13],[16.0,41.45],[15.92,41.63],[16.18,41.9],[15.5,41.92],[15.0,42.0],[14.2,42.46],[13.85,42.9],[13.5,43.62],[12.6,44.05],[12.3,44.5],[12.35,45.0],[12.3,45.44],[13.0,45.65],[13.75,45.65],[13.6,45.1],[13.85,44.85],[14.3,45.3],[15.2,44.2],[16.45,43.5],[18.1,42.65],[18.7,42.4],[19.4,41.85],[19.45,41.3],[19.4,40.45],[20.0,39.7],[20.7,39.0],[21.1,38.4],[21.6,38.2],[22.2,38.1],[22.2,52.2],[1.5,52.2]],
+  africa:[[1.5,36.6],[2.9,36.8],[5.1,36.75],[6.6,37.0],[7.75,36.9],[8.6,36.95],[9.8,37.3],[10.2,37.1],[10.3,36.85],[10.55,36.75],[11.05,37.05],[10.6,36.45],[10.75,35.8],[11.05,35.25],[11.2,34.9],[1.5,34.9]],
+  sicilia:[[12.45,37.8],[12.5,38.02],[13.35,38.12],[14.0,38.03],[15.1,38.15],[15.6,38.26],[15.29,37.85],[15.1,37.5],[15.3,37.07],[15.1,36.68],[14.5,36.78],[14.25,37.06],[13.58,37.28],[13.08,37.5],[12.6,37.65]],
+  sardinia:[[9.2,41.24],[9.5,40.92],[9.75,40.5],[9.65,39.9],[9.55,39.15],[9.1,39.2],[8.65,38.9],[8.4,39.1],[8.5,39.9],[8.4,40.55],[8.22,40.95],[8.7,40.92]],
+  corsica:[[9.35,43.0],[9.45,42.7],[9.55,42.1],[9.28,41.59],[9.15,41.39],[8.8,41.55],[8.73,41.92],[8.6,42.3],[8.75,42.57],[9.1,42.7]],
+  mallorca:[[2.35,39.6],[3.0,39.95],[3.45,39.75],[3.25,39.35],[2.75,39.35]],
+};
+const RIVERS = {
+  rhenus:[[9.5,47.55],[7.6,47.56],[7.75,48.58],[8.47,49.49],[8.27,50.0],[7.6,50.36],[7.1,50.73],[6.96,50.94],[6.6,51.8],[6.3,52.2]],
+  danuvius:[[8.5,47.95],[10.0,48.4],[12.1,49.0],[13.45,48.57],[16.37,48.2],[18.9,47.8],[19.05,47.5],[18.9,46.0],[19.5,45.2],[20.45,44.8],[22.2,44.6]],
+  padus:[[7.65,45.07],[9.7,45.05],[10.8,45.0],[11.6,44.95],[12.4,44.95]],
+  tiberis:[[12.25,41.74],[12.48,41.9],[12.4,42.5],[12.25,43.0],[12.1,43.5]],
+  rhodanus:[[4.75,43.5],[4.8,44.5],[4.85,45.75],[6.1,46.2]],
+};
+/* echte Orte (Punkt auf der Karte) und Stelle des Arena-Abzeichens */
+const MAP_POS = {
+  capua:GEO(14.21, 41.11), ostia:GEO(12.29, 41.73), pompeji:GEO(14.49, 40.75), karthago:GEO(10.32, 36.85),
+  germania:GEO(8.27, 50.0), palatium:GEO(12.485, 41.889), colosseum:GEO(12.492, 41.890),
+};
+const MAP_PIN = {capua:[628, 548], ostia:[372, 612], pompeji:[468, 690], karthago:[452, 838], germania:[345, 150], palatium:[352, 508], colosseum:[560, 448]};
+const MAP_TOWN = {capua:"Capua", ostia:"Ostia", pompeji:"Pompeji", karthago:"Karthago", germania:"Mogontiacum", palatium:"Roma", colosseum:"Roma"};
+function italiaPath(){
+  const e = COAST.europa, a = e.findIndex(p => p[0] === 7.5 && p[1] === 43.78), b = e.findIndex(p => p[0] === 13.75 && p[1] === 45.65);
+  return geoPath(e.slice(a, b + 1).concat([[13.7,46.5],[12.0,47.0],[10.5,46.9],[9.0,46.5],[7.0,46.0],[6.9,45.0]]));
+}
 function mapSVG(){
-  const land = "#ecd9a8", coast = "#b9975b";
+  const land = "#ecd9a8", coast = "#9c7a45";
+  const isl = ["sicilia", "sardinia", "corsica", "mallorca"].map(k => `<path d="${geoPath(COAST[k])}" fill="${land}" stroke="${coast}" stroke-width="3" stroke-linejoin="round"/>`).join("");
+  const rivers = Object.values(RIVERS).map(r => `<path d="M${r.map(([a, b]) => GEO(a, b).join(" ")).join(" L")}" stroke="#5dade2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  const alps = [[6.4,45.3],[7.0,45.9],[7.8,46.0],[8.6,46.4],[9.5,46.4],[10.4,46.5],[11.3,46.6],[12.2,46.5],[13.0,46.4],[13.8,46.3],[7.2,44.6],[6.9,45.0]].map(([lo, la], i) => { const [x, y] = GEO(lo, la); return `<path d="M${f1(x - 15)} ${f1(y + 10)} L${x} ${f1(y - 14)} L${f1(x + 15)} ${f1(y + 10)}Z" fill="#c9b48a" stroke="${coast}" stroke-width="1.5"/><path d="M${f1(x - 5)} ${f1(y - 6)} L${x} ${f1(y - 14)} L${f1(x + 5)} ${f1(y - 6)}Z" fill="#fff"/>`; }).join("");
+  const apen = [[10.6,44.2],[11.6,43.8],[12.6,43.2],[13.2,42.6],[13.9,42.0],[15.0,41.2],[15.8,40.6],[16.2,39.7]].map(([lo, la]) => { const [x, y] = GEO(lo, la); return `<path d="M${f1(x - 10)} ${f1(y + 6)} L${x} ${f1(y - 9)} L${f1(x + 10)} ${f1(y + 6)}Z" fill="#d6c191" stroke="${coast}" stroke-width="1.2"/>`; }).join("");
+  const [vx, vy] = GEO(14.43, 40.82);
+  const forest = [[9.5,49.6],[10.6,50.6],[11.8,50.0],[12.8,50.8],[9.0,51.3],[13.9,49.9],[11.0,51.6]].map(([lo, la]) => { const [x, y] = GEO(lo, la); return `<circle cx="${x}" cy="${y}" r="11" fill="#7daa6a" stroke="#4e7a3c" stroke-width="1.5"/><circle cx="${f1(x + 14)}" cy="${f1(y + 6)}" r="9" fill="#8bbb76" stroke="#4e7a3c" stroke-width="1.5"/>`; }).join("");
+  const limes = [[6.6,51.8],[7.1,50.73],[7.7,50.3],[8.7,50.4],[9.0,49.6],[9.6,48.9],[10.6,49.0],[11.9,49.0],[12.1,49.0]];
+  const lbl = (t, lo, la, sz, rot = 0, col = "#7e5109", sp = 4) => { const [x, y] = GEO(lo, la); return `<text x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" letter-spacing="${sp}" fill="${col}" ${rot ? `transform="rotate(${rot} ${x} ${y})"` : ""}>${t}</text>`; };
+  const [rx, ry] = GEO(12.49, 41.89);
   return `<svg viewBox="0 0 800 900" class="mapsvg" aria-hidden="true">
     <defs><pattern id="waves" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M0 15 q15 -10 30 0 t30 0" stroke="#5dade2" stroke-width="2" fill="none" opacity=".5"/></pattern>
     <radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>
     <rect width="800" height="900" fill="#2e86c1"/><rect width="800" height="900" fill="url(#waves)"/>
-    <path d="M0 0 H800 V250 Q760 260 720 300 Q690 330 660 300 Q640 270 600 280 Q560 300 520 270 Q500 250 470 252 L330 258 Q300 280 270 300 Q230 330 190 300 Q150 280 120 320 Q80 360 40 330 Q20 320 0 330Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M330 258 Q340 300 360 340 Q380 380 410 420 Q440 460 470 500 Q500 540 520 580 Q530 610 520 640 Q540 660 560 640 Q575 615 572 590 Q600 580 640 572 Q660 560 648 544 Q620 540 600 520 Q570 490 555 460 Q530 420 505 380 Q485 340 478 300 L470 252Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M462 676 L548 664 L520 726 Q490 712 462 676Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M280 380 Q300 370 306 400 Q300 430 286 428 Q274 410 280 380Z M278 450 Q304 440 308 480 Q306 530 286 530 Q268 500 278 450Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M660 600 Q700 560 760 580 Q800 590 800 600 V760 Q760 740 740 700 Q720 670 700 690 Q680 660 660 600Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <path d="M0 760 Q80 740 160 760 Q240 780 300 760 Q330 740 352 748 Q372 772 400 780 Q500 800 600 790 Q700 780 800 800 V900 H0Z" fill="${land}" stroke="${coast}" stroke-width="4"/>
-    <g font-family="Georgia,serif" font-style="italic" fill="#7e5109" opacity=".85">
-      <text x="430" y="70" font-size="30" text-anchor="middle" letter-spacing="6">GERMANIA</text>
-      <text x="150" y="220" font-size="26" letter-spacing="4">GALLIA</text>
-      <text x="500" y="350" font-size="22" letter-spacing="3" transform="rotate(52 500 350)">ITALIA</text>
-      <text x="560" y="860" font-size="28" letter-spacing="6">AFRICA</text>
-      <text x="700" y="650" font-size="18" letter-spacing="2">GRAECIA</text>
+    <path d="${geoPath(COAST.europa)}" fill="${land}" stroke="${coast}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${italiaPath()}" fill="#f7e8bf"/>
+    <path d="${geoPath(COAST.africa)}" fill="${land}" stroke="${coast}" stroke-width="3" stroke-linejoin="round"/>${isl}
+    ${forest}${rivers}<path d="M${limes.map(([a, b]) => GEO(a, b).join(" ")).join(" L")}" stroke="#a04000" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+    ${alps}${apen}
+    <path d="M${f1(vx - 14)} ${f1(vy + 8)} L${f1(vx - 4)} ${f1(vy - 10)} L${f1(vx + 4)} ${f1(vy - 10)} L${f1(vx + 14)} ${f1(vy + 8)}Z" fill="#8d6e63" stroke="#4e342e" stroke-width="2"/><path d="M${f1(vx - 4)} ${f1(vy - 10)} q4 -14 10 -22 M${vx} ${f1(vy - 12)} q-6 -10 -2 -20" stroke="#bdc3c7" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+    <g font-family="Georgia,serif" font-style="italic" opacity=".88">
+      ${lbl("GERMANIA", 12.2, 51.2, 28)}${lbl("GALLIA", 4.2, 46.8, 26)}${lbl("ITALIA", 13.6, 42.55, 22, 52, "#7e5109", 3)}
+      ${lbl("AFRICA", 6.2, 35.6, 28, 0, "#7e5109", 6)}${lbl("PANNONIA", 18.6, 46.9, 17, 0, "#7e5109", 3)}${lbl("ALPES", 9.8, 47.05, 15, 0, "#7e5109", 5)}
+      ${lbl("SICILIA", 14.0, 37.55, 13, 0, "#7e5109", 2)}${lbl("SARDINIA", 9.0, 40.1, 11, -80, "#7e5109", 1)}${lbl("CORSICA", 9.1, 42.25, 10, -80, "#7e5109", 1)}
+      ${lbl("MARE NOSTRUM", 5.6, 39.2, 26, 0, "#d6eaf8", 7)}${lbl("MARE ADRIATICUM", 15.6, 42.9, 13, -38, "#d6eaf8", 2)}${lbl("MARE TYRRHENUM", 11.6, 39.6, 15, 0, "#d6eaf8", 3)}
+      ${lbl("Rhenus", 6.8, 49.3, 12, -75, "#1f618d", 1)}${lbl("Danuvius", 14.8, 48.75, 12, -8, "#1f618d", 1)}${lbl("Limes", 9.9, 49.35, 11, -4, "#a04000", 1)}
     </g>
-    <text x="200" y="620" font-family="Georgia,serif" font-style="italic" font-size="26" fill="#d6eaf8" opacity=".8" letter-spacing="8">MARE NOSTRUM</text>
-    <g transform="translate(110,470)"><circle r="40" fill="none" stroke="#f4d03f" stroke-width="3"/><path d="M0 -50 L8 0 L0 50 L-8 0Z" fill="#f4d03f"/><path d="M-50 0 L0 8 L50 0 L0 -8Z" fill="#fdebd0"/><text y="-56" text-anchor="middle" font-size="16" fill="#f4d03f" font-family="Georgia">N</text></g>
-    <g class="mship" transform="translate(240,690)"><path d="M0 0 h50 l-8 12 h-34z" fill="#6e2c00"/><path d="M24 0 v-34 l22 22 h-22" fill="#fdfefe" stroke="#4a2c17" stroke-width="2"/></g>
+    <g transform="translate(${GEO(3.3, 37.8).join(",")})"><circle r="34" fill="none" stroke="#f4d03f" stroke-width="3"/><path d="M0 -44 L7 0 L0 44 L-7 0Z" fill="#f4d03f"/><path d="M-44 0 L0 7 L44 0 L0 -7Z" fill="#fdebd0"/><text y="-50" text-anchor="middle" font-size="15" fill="#f4d03f" font-family="Georgia">N</text></g>
+    <g class="mship" transform="translate(${GEO(6.6, 41.2).join(",")})"><path d="M0 0 h50 l-8 12 h-34z" fill="#6e2c00"/><path d="M24 0 v-34 l22 22 h-22" fill="#fdfefe" stroke="#4a2c17" stroke-width="2"/></g>
+    <g><circle cx="${rx}" cy="${ry}" r="9" fill="#c0392b" stroke="#fff" stroke-width="3"/><text x="${f1(rx + 14)}" y="${f1(ry + 22)}" font-family="Georgia,serif" font-weight="bold" font-size="17" fill="#7b241c">ROMA</text></g>
     <rect width="800" height="900" fill="url(#vign)"/>
   </svg>`;
 }
@@ -1889,7 +2005,7 @@ function arenaIndex(id){ return ARENAS.findIndex(a => a.id === id); }
 function unlockedUpTo(){ let i = 0; while(i < ARENAS.length && S.won[ARENAS[i].id]) i++; return i; } // Index der nächsten offenen Arena
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 function daysLeft(){
-  const t = new Date(CLASS_TEST + "T08:00:00"), n = new Date();
+  const t = new Date(testDate() + "T08:00:00"), n = new Date();
   return Math.ceil((t - n) / 864e5);
 }
 
@@ -1897,6 +2013,7 @@ function daysLeft(){
 function rec(sk, ok){
   const s = S.skill[sk] || (S.skill[sk] = {ok:0, bad:0, hist:""});
   ok ? s.ok++ : s.bad++;
+  const dr = dayRec(); dr.a++; if(ok) dr.ok++;
   s.hist = (s.hist + (ok ? "1" : "0")).slice(-12);
 }
 function mastery(sk){
@@ -2023,8 +2140,9 @@ function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 function screen(cls){
   clearTimers();
   if(!screen.keepAmb) AMB.stop();
+  screen.cur = cls || "";
   const a = APP(); a.innerHTML = ""; window.scrollTo(0, 0);
-  const s = el("div", "screen " + (cls || "")); a.append(s); return s;
+  const s = el("div", "screen " + (cls || "")); a.append(s); addMenuFab(cls); return s;
 }
 function modal(html, buttons = [["OK", "gold"]], sticky = false){
   const m = el("div", "modal"), c = el("div", "card");
@@ -2098,7 +2216,7 @@ function startFight(o){
     paulMax:100, foeMax:100, meter:0, combo:0, errors:0, correct:0, qn:0, turn:"foe", saved:false, phase:1,
     usedCries:[], storm:0, log:[], start:Date.now(),
   }, o);
-  F.orig = o; F.paulHP = F.paulMax; F.foeHP = F.foeMax;
+  F.orig = o; if(!o.training) F.paulMax += S.hpExtra || 0; F.paulHP = F.paulMax; F.foeHP = F.foeMax;
   const s = screen("fight"); s.style.padding = "0";
   const fight = el("div", "fight"); s.append(fight);
   const st = el("div", "stage"); fight.append(st);
@@ -2254,7 +2372,7 @@ function ask(q, mode){
   // Aktionen
   const act = el("div", "actions");
   const tip = el("button", "abtn", `<span class="ic">🐔</span>Pullas Tipp`);
-  tip.onclick = () => { sfx("click"); q.helped = true; fb.className = "fb ok"; fb.innerHTML = `<b>Pulla:</b> ${q.hint}`; };
+  tip.onclick = () => { sfx("click"); q.helped = true; fb.className = "fb ok tip"; fb.innerHTML = `<b>Pulla:</b> ${q.hint}`; };
   const tab = el("button", "abtn", `<span class="ic">📜</span>Tabula`);
   tab.onclick = () => { sfx("click"); q.helped = true; modal(`<h2>Tabula</h2>${(TABULA[q.sk] || TABULA.ao)()}`, [["Zurück in den Kampf", "gold"]]); };
   act.append(tip, tab);
@@ -2367,8 +2485,8 @@ function resolve(q, mode, ok, fb){
       if(F.combo === 3 || F.meter === 3) later(() => { cheer(); }, 400);
     }
     const amb = q.ans.length > 1 ? `<b>Stark, auch die Mehrdeutigkeit erkannt!</b> ` : "";
-    fb.className = "fb ok"; fb.innerHTML = amb + q.explain.replace(/<table[\s\S]*<\/table>/, "");
-    if(q.ans.length > 1){ fb.innerHTML = amb + q.explain; }
+    fb.className = "fb ok sheet"; fb.innerHTML = `<div class="sh-head"><span class="sh-x ok">✓</span><div>${amb || "<b>Richtig!</b>"} ${q.explain.replace(/<table[\s\S]*<\/table>/, "")}</div></div>`;
+    showStage();
     F.turn = mode === "parry" ? "paul" : "foe";
     const wait = q.ans.length > 1 ? 2200 : 1300;
     later(() => { if(F.meter >= 3 && !F.training && F.phase === 1 && !F._toldSuper){ F._toldSuper = true; bubble("l", "Kampfruf bereit! ⚡"); } nextTurn(); }, wait);
@@ -2384,13 +2502,13 @@ function resolve(q, mode, ok, fb){
     else if(F.phase === 2){ F.storm++; hurtPaul(8); }
     else if(mode === "parry"){ hurtPaul(S.mode === "gladiator" ? 14 : 12); }
     else { anim(F.el.p1, "lunge", 400); later(() => { callout("Daneben!", "small"); hurtPaul(6); }, 350); }
-    fb.className = "fb bad";
-    fb.innerHTML = `<b>Richtig wäre: <span class="la">${ansTxt}</span></b><br>` + q.explain + `<p class="small">Diese Form kommt später als Rache-Gegner zurück. 💪</p>`;
-    const go = el("div", "go"); go.append(btn("Weiter ▶", "gold", () => nextTurn()));
+    fb.className = "fb bad sheet";
+    fb.innerHTML = `<div class="sh-head"><span class="sh-x">✗</span><div><small>Richtig wäre</small><b class="la">${ansTxt}</b></div></div>` + foldTables(q.explain) + `<p class="small">Diese Form kommt später als Rache-Gegner zurück. 💪</p>`;
+    const go = el("div", "go"); go.append(btn("Weiter ▶", "gold", () => { fb.className = "fb hidden"; nextTurn(); }));
     fb.append(go);
     F.turn = mode === "parry" ? "paul" : "foe";
     save();
-    later(() => fb.scrollIntoView({behavior:"smooth", block:"nearest"}), 100);
+    showStage();
   }
   save();
 }
@@ -2543,6 +2661,16 @@ function finaleSentence(){
   }
 }
 
+/* Rückmeldung als Karte am unteren Rand; die Arena bleibt oben sichtbar */
+function foldTables(html){
+  return html.replace(/(<table[\s\S]*<\/table>)/, `<details class="fold"><summary>📜 Tabelle ansehen</summary>$1</details>`);
+}
+function showStage(){
+  const st = F && F.el && F.el.st; if(!st) return;
+  const top = st.getBoundingClientRect().top + window.scrollY;
+  if(window.scrollY > top + 10) window.scrollTo({top, behavior:"smooth"});
+}
+
 /* ---------- Kampfende ---------- */
 function paulDown(){
   if(!F.saved){
@@ -2575,6 +2703,220 @@ function victory(){
 }
 function trainingDone(){
   victory();
+}
+
+/* ===== hub.js ===== */
+/* ================================================================
+   Menü-Knopf, Fahrplan für Paul, Elternbereich mit Einstellungen,
+   Aufzeichnung der Lernzeit pro Tag
+   ================================================================ */
+
+/* ---------- Datum & Aktivität ---------- */
+function testDate(){ return S.testDate || CLASS_TEST; }
+function isoDate(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function fmtDay(iso, long){
+  const d = new Date(iso + "T12:00:00");
+  return d.toLocaleDateString("de-DE", long ? {weekday:"long", day:"numeric", month:"long"} : {weekday:"short", day:"numeric", month:"numeric"});
+}
+function dayRec(d = today()){ S.days = S.days || {}; return S.days[d] || (S.days[d] = {s:0, a:0, ok:0}); }
+let lastInput = 0;
+function initActivity(){
+  ["pointerdown", "keydown"].forEach(e => document.addEventListener(e, () => { lastInput = Date.now(); }, {passive:true}));
+  // aktive Zeit: nur wenn in den letzten 90 Sekunden getippt wurde und die Seite sichtbar ist
+  setInterval(() => { if(S.started && document.visibilityState === "visible" && Date.now() - lastInput < 90000){ dayRec().s += 15; save(); } }, 15000);
+}
+function minutes(s){ return Math.round(s / 60); }
+
+/* ---------- Menü-Knopf auf jedem Bildschirm ---------- */
+function addMenuFab(cls){
+  if(cls === "start") return;
+  const b = el("button", "menu-fab noprint", "☰");
+  b.setAttribute("aria-label", "Menü");
+  b.onclick = () => { sfx("click"); openMenu(); };
+  APP().append(b);
+}
+function inRunningFight(){ return screen.cur === "fight" && F && !F.ended; }
+function openMenu(){
+  const fighting = inRunningFight(), inExam = screen.cur === "exam";
+  const warn = fighting ? `<p class="small warnline">⚠️ Wenn du jetzt wechselst, wird der laufende Kampf abgebrochen.</p>` : inExam ? `<p class="small warnline">⚠️ Die Generalprobe wird abgebrochen.</p>` : "";
+  const m = modal(`<h2>☰ Menü</h2>${warn}<div class="menu-list"></div>`, [["Zurück zum Spiel ▶", "gold"]]);
+  const list = m.querySelector(".menu-list");
+  const go = fn => () => { m.remove(); if(F) F.ended = true; fn(); };
+  const item = (ic, tx, sub, fn) => { const b = el("button", "mitem", `<span class="ic">${ic}</span><span><b>${tx}</b><small>${sub}</small></span>`); b.onclick = () => { sfx("click"); fn(); }; list.append(b); };
+  item("🗺️", "Karte", "Hauptmenü mit allen Arenen", go(mapScreen));
+  item("🧭", "Mein Fahrplan", "Wo stehe ich, was ist heute dran?", go(planScreen));
+  item("📜", "Liber", "Tabellen, Vokabeln, Fehler", go(() => liberScreen()));
+  item("🫏", "Übungsplatz", "Gezielt trainieren", go(trainingMenu));
+  item("👪", "Elternbereich", "Übersicht, Verlauf, Fazit", go(() => parentScreen("over")));
+  item("⚙️", "Einstellungen", "Kampfstil, Ton, Klausurdatum, Spielstand", go(() => parentScreen("set")));
+  const snd = el("button", "mitem", ""); const upd = () => snd.innerHTML = `<span class="ic">${S.sound ? "🔊" : "🔇"}</span><span><b>Töne ${S.sound ? "an" : "aus"}</b><small>Antippen zum Umschalten</small></span>`; upd();
+  snd.onclick = () => { S.sound = !S.sound; save(); if(!S.sound) AMB.stop(); upd(); }; list.append(snd);
+  item("🏠", "Startbildschirm", "Titel und Arena-Codes", go(startScreen));
+}
+
+/* ---------- Fahrplan ---------- */
+function planDays(){
+  const days = [], end = new Date(testDate() + "T12:00:00");
+  for(let d = new Date(today() + "T12:00:00"); d < end; d.setDate(d.getDate() + 1)) days.push(isoDate(d));
+  const n = days.length; if(!n) return [];
+  const open = ARENAS.filter(a => !S.won[a.id] || (S.won[a.id].date === today()));
+  const wonToday = ARENAS.filter(a => S.won[a.id] && S.won[a.id].date === today());
+  const examDone = S.exam && S.examBest != null;
+  // Reihenfolge: Arenen → Generalprobe → Wiederholung
+  let arenaDays = n >= 3 ? n - 2 : n >= 2 ? n - 1 : 1;
+  const per = Math.max(1, Math.ceil(open.length / arenaDays));
+  const weak = Object.keys(SKILLS).filter(k => FORM_SKILLS.includes(k) && mastery(k) != null).sort((a, b) => mastery(a) - mastery(b)).slice(0, 2);
+  const weakTxt = weak.length ? weak.map(k => SKILLS[k].short).join(" + ") : "Schwächen-Mix";
+  const lessons = ["Lektion 1", "Lektion 2", "Lektion 3", "Lesetext I"];
+  const plan = days.map((d, i) => ({d, items:[]}));
+  let ai = 0;
+  for(let i = 0; i < arenaDays && ai < open.length; i++){
+    for(let k = 0; k < per && ai < open.length; k++){
+      const a = open[ai++], idx = arenaIndex(a.id);
+      plan[i].items.push({ic:"⚔️", t:`Arena ${idx + 1}: ${a.name}`, sub:a.boss ? "Endkampf gegen Invictus" : `gegen ${CAST[a.foe].name} · ${a.skills.map(s => SKILLS[s].short).join(", ")}`, done:!!(S.won[a.id] && S.won[a.id].date === plan[i].d), go:() => arenaMenu(a)});
+    }
+  }
+  const examIdx = n >= 3 ? n - 2 : n - 1;
+  plan.forEach((p, i) => {
+    if(i === examIdx) p.items.push({ic:"📝", t:"Generalprobe", sub:"Probeklausur, ca. 40 Minuten, ehrlich wie in der Klausur", done:!!(S.exam && S.exam.date === p.d), go:examStart, big:true});
+    if(i === n - 1 && n >= 2) p.items.push({ic:"🔁", t:"Wiederholen", sub:"Fehler der Generalprobe, Liber-Tabellen, Rache-Gegner. Früh schlafen!", done:false, go:() => liberScreen("err")});
+    if(i < examIdx || n < 3) p.items.push({ic:"🫏", t:"10 Min. Übungsplatz", sub:weakTxt, done:S.trainDays.includes(p.d), go:trainingMenu});
+    if(i < examIdx) p.items.push({ic:"📜", t:`Vokabeln ${lessons[i % lessons.length]}`, sub:"Vokabel-Drill auf dem Übungsplatz", done:false, go:vocabMenu});
+  });
+  return plan;
+}
+function standText(){
+  const won = Object.keys(S.won).length, n = ARENAS.length;
+  const ms = Object.keys(SKILLS).filter(k => mastery(k) != null);
+  const strong = ms.filter(k => mastery(k) >= .8), weak = ms.filter(k => mastery(k) < .6).sort((a, b) => mastery(a) - mastery(b));
+  return {won, n, strong, weak};
+}
+function planScreen(){
+  const s = screen("plan"); const c = el("div", "card"); s.append(c);
+  const st = standText(), left = daysLeft();
+  c.append(el("h2", "", "🧭 Dein Fahrplan zur Klausur"));
+  c.append(el("p", "countdown", `⏳ ${countdownText()} · Klausur am ${fmtDay(testDate(), true)}`));
+  const pct = Math.round(st.won / st.n * 100);
+  c.append(el("div", "stand", `<div class="ring" style="--p:${pct}"><b>${st.won}/${st.n}</b><small>Arenen</small></div>
+    <div><h3>Wo du stehst</h3>
+    <p>${st.won === 0 ? "Dein Abenteuer beginnt gerade. Auf in die erste Arena!" : st.won < st.n ? `Du hast schon <b>${st.won} von ${st.n}</b> Arenen gewonnen.` : "Alle Arenen gewonnen, Invictus ist besiegt! 🏆"}
+    ${S.examBest != null ? ` Beste Generalprobe: <b>${S.examBest} / ${S.exam.max}</b> Punkte.` : ""}</p>
+    ${st.strong.length ? `<p>💪 <b>Sitzt schon:</b> ${st.strong.map(k => SKILLS[k].short).join(", ")}</p>` : ""}
+    ${st.weak.length ? `<p>🎯 <b>Da lohnt sich Training:</b> ${st.weak.map(k => SKILLS[k].short).join(", ")}</p>` : ""}
+    ${S.revenge.length ? `<p>👊 <b>${S.revenge.length} Rache-Gegner</b> warten auf dich (Formen, die noch nicht saßen).</p>` : ""}</div>`));
+  const plan = planDays();
+  if(!plan.length){ c.append(el("p", "", left === 0 ? "Heute ist Klausur. Kurz die Liber-Tabellen anschauen, tief durchatmen, du bist vorbereitet! 🍀" : "Die Klausur ist vorbei. Du kannst trotzdem weiter trainieren.")); }
+  plan.forEach((p, i) => {
+    const isToday = p.d === today();
+    const box = el("div", "pday" + (isToday ? " today" : ""));
+    box.append(el("div", "pd", `${isToday ? "Heute · " : ""}${fmtDay(p.d)}`));
+    p.items.forEach(it => {
+      const r = el("button", "pitem" + (it.done ? " done" : "") + (it.big ? " big" : ""), `<span class="ic">${it.done ? "✅" : it.ic}</span><span><b>${it.t}</b><small>${it.sub}</small></span>`);
+      if(isToday && !it.done) r.onclick = () => { sfx("click"); it.go(); }; else r.disabled = !isToday;
+      box.append(r);
+    });
+    c.append(box);
+  });
+  c.append(el("p", "small", "Der Plan passt sich an: Was du schaffst, wird abgehakt, und schwache Bereiche rücken nach vorn. Nur die Aufgaben von heute kannst du direkt antippen."));
+  const r = el("div", "row"); r.style.justifyContent = "center"; r.append(btn("◀ Karte", "ghost", () => mapScreen())); c.append(r);
+}
+
+/* ---------- Elternbereich ---------- */
+function rating(m){ return m == null ? ["–", "#888"] : m >= .8 ? ["sicher", "#2ecc71"] : m >= .6 ? ["wackelig", "#f4c430"] : ["Baustelle", "#ff5252"]; }
+function lastDays(k){ const out = []; const d = new Date(today() + "T12:00:00"); for(let i = k - 1; i >= 0; i--){ const x = new Date(d); x.setDate(d.getDate() - i); out.push(isoDate(x)); } return out; }
+function parentFazit(){
+  const st = standText(), d7 = lastDays(7).map(d => (S.days || {})[d]).filter(Boolean);
+  const act = d7.filter(x => x.s >= 120 || x.a >= 10).length, mins = minutes(d7.reduce((a, x) => a + x.s, 0));
+  const tot = Object.values(S.skill).reduce((a, s) => a + s.ok + s.bad, 0), ok = Object.values(S.skill).reduce((a, s) => a + s.ok, 0);
+  const n = Math.max(0, daysLeft()), open = ARENAS.length - st.won;
+  const lines = [];
+  lines.push(`In den letzten 7 Tagen hat Paul an <b>${act} Tag${act === 1 ? "" : "en"}</b> geübt, zusammen etwa <b>${mins} Minuten</b>.`);
+  if(tot) lines.push(`Von <b>${tot}</b> Aufgaben waren <b>${Math.round(ok / tot * 100)} %</b> richtig.`);
+  if(st.strong.length) lines.push(`Sicher sind schon: ${st.strong.map(k => SKILLS[k].name).join(", ")}.`);
+  if(st.weak.length) lines.push(`Noch unsicher: <b>${st.weak.map(k => SKILLS[k].name).join(", ")}</b>. Dafür ist der Schwächen-Mix auf dem Übungsplatz gedacht.`);
+  if(n > 0){
+    if(open === 0) lines.push(S.exam ? `Alle Arenen sind geschafft, die Generalprobe hat er gemacht (${S.examBest} / ${S.exam.max} Punkte). Jetzt lohnt sich Wiederholen der Fehler.` : "Alle Arenen sind geschafft. Als Nächstes ist die <b>Generalprobe</b> dran.");
+    else if(open > Math.max(1, n - 2) * 2) lines.push(`⚠️ Es fehlen noch ${open} Arenen bei ${n} Tagen bis zur Klausur. Etwas mehr Tempo wäre gut (2 Arenen pro Tag).`);
+    else lines.push(`Es fehlen noch ${open} Arena${open === 1 ? "" : "en"} bei ${n} Tagen bis zur Klausur. Das liegt im Plan.`);
+  }
+  return lines.map(l => `<p>${l}</p>`).join("");
+}
+function parentScreen(tab = "over"){
+  const s = screen("parent"); const c = el("div", "card"); s.append(c);
+  c.append(el("h2", "", "👪 Elternbereich"));
+  const bar = el("div", "tabsbar"); c.append(bar);
+  [["over","Überblick"],["skills","Bereiche"],["hist","Verlauf"],["err","Fehler"],["set","Einstellungen"]].forEach(([k, n]) => { const b = el("button", k === tab ? "on" : "", n); b.onclick = () => parentScreen(k); bar.append(b); });
+  const body = el("div"); c.append(body);
+  const tot = Object.values(S.skill).reduce((a, s) => a + s.ok + s.bad, 0), ok = Object.values(S.skill).reduce((a, s) => a + s.ok, 0);
+  const allSecs = Object.values(S.days || {}).reduce((a, x) => a + x.s, 0);
+  if(tab === "over"){
+    const kpi = (v, l) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+    body.append(el("div", "kpis", kpi(`${minutes(Math.max(allSecs, S.time))} min`, "Lernzeit gesamt") + kpi(`${minutes(dayRec().s)} min`, "heute") + kpi(tot ? Math.round(ok / tot * 100) + " %" : "–", `richtig (${tot} Aufgaben)`)
+      + kpi(`${Object.keys(S.won).length}/${ARENAS.length}`, "Arenen") + kpi(S.examBest != null ? `${S.examBest}/${S.exam.max}` : "–", "Generalprobe") + kpi(Math.max(0, daysLeft()), "Tage bis Klausur")));
+    body.append(el("h3", "", "Fazit"));
+    body.append(el("div", "fazit", parentFazit()));
+    const r = el("div", "row"); r.append(btn("🧭 Pauls Fahrplan ansehen", "gold small", planScreen)); body.append(r);
+  }
+  if(tab === "skills"){
+    body.append(el("p", "small", "Sicherheit je Bereich aus den letzten 12 Antworten. Dahinter: alle Antworten insgesamt."));
+    Object.keys(SKILLS).forEach(k => {
+      const m = mastery(k), st = S.skill[k] || {ok:0, bad:0}, [lab, col] = rating(m);
+      body.append(el("div", "skillbar wide", `<span>${SKILLS[k].icon} ${SKILLS[k].name}</span><span class="track"><i style="width:${m == null ? 0 : Math.round(m * 100)}%;background:${col}"></i></span><span style="color:${col};min-width:92px">${m == null ? "noch offen" : Math.round(m * 100) + " % " + lab}</span><span class="small">${st.ok}✓ ${st.bad}✗</span>`));
+    });
+  }
+  if(tab === "hist"){
+    const ds = lastDays(14), max = Math.max(10, ...ds.map(d => minutes(((S.days || {})[d] || {s:0}).s)));
+    body.append(el("h3", "", "Lernzeit der letzten 14 Tage"));
+    body.append(el("div", "acts", ds.map(d => { const x = (S.days || {})[d] || {s:0, a:0, ok:0}, mn = minutes(x.s);
+      return `<div class="act${d === today() ? " today" : ""}"><i style="height:${Math.round(mn / max * 100)}%"></i><b>${mn || ""}</b><span>${+d.slice(8)}.${+d.slice(5, 7)}.</span><small>${x.a ? x.a + " A." : ""}</small></div>`; }).join("")));
+    body.append(el("p", "small", "Minuten aktive Spielzeit (Balken) und beantwortete Aufgaben (A.). Pausen ohne Antippen zählen nicht."));
+    body.append(el("h3", "", "Arenen"));
+    body.append(el("div", "parent", `<table><tr><th>Arena</th><th>Sterne</th><th>Fehler</th><th>Datum</th></tr>${ARENAS.map((a, i) => { const w = S.won[a.id]; return `<tr><td>${i + 1}. ${a.name}</td><td>${w ? "★".repeat(w.stars) + "☆".repeat(3 - w.stars) : "–"}</td><td>${w ? w.errors : "–"}</td><td>${w ? fmtDay(w.date) : "offen"}</td></tr>`; }).join("")}</table>`));
+    body.append(el("h3", "", "Generalproben"));
+    const hist = S.examHist || (S.exam ? [{pts:S.exam.pts, max:S.exam.max, date:S.exam.date}] : []);
+    body.append(el("p", "", hist.length ? hist.map(h => `${fmtDay(h.date)}: <b>${h.pts} / ${h.max}</b> (${Math.round(h.pts / h.max * 100)} %)`).join("<br>") : "Noch keine Generalprobe gemacht."));
+  }
+  if(tab === "err"){
+    body.append(el("p", "small", "Die letzten Fehler. Jede falsche Form kommt im Spiel als Rache-Gegner zurück, bis sie zweimal richtig war."));
+    if(!S.errors.length) body.append(el("p", "", "Noch keine Fehler gespeichert. 👍"));
+    const groups = {};
+    S.errors.slice(0, 40).forEach(e => (groups[e.sk] = groups[e.sk] || []).push(e));
+    Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length).forEach(k => {
+      body.append(el("h3", "", `${(SKILLS[k] || {icon:"•"}).icon} ${(SKILLS[k] || {name:k}).name} (${groups[k].length})`));
+      body.append(el("ul", "errlist", groups[k].slice(0, 8).map(e => `<li>${e.txt}</li>`).join("")));
+    });
+    body.append(el("p", "small", `Offene Rache-Gegner: ${S.revenge.length}`));
+  }
+  if(tab === "set"){
+    body.append(el("h3", "", "Kampfstil"));
+    const r = el("div", "row");
+    [["tiro","🗡️ Tiro (Auswahl)"],["gladiator","⚔️ Gladiator (Eintippen)"]].forEach(([m, n]) => r.append(btn(n, S.mode === m ? "gold small" : "ghost small", () => { S.mode = m; save(); parentScreen("set"); })));
+    body.append(r, el("p", "small", "Tiro: Antworten antippen. Gladiator: Formen eintippen, wie in der Klausur. Für die letzten Tage vor der Klausur ist Gladiator besser."));
+    body.append(el("h3", "", "Lebenspunkte"));
+    const r3 = el("div", "row");
+    [[0, "Normal"], [30, "Mehr Puffer (+30)"]].forEach(([v, n]) => r3.append(btn(n, (S.hpExtra || 0) === v ? "gold small" : "ghost small", () => { S.hpExtra = v; save(); parentScreen("set"); })));
+    body.append(r3, el("p", "small", "Mit mehr Puffer verzeiht Paulus ein paar Fehler mehr, bevor er k.o. geht."));
+    body.append(el("h3", "", "Ton"));
+    const r2 = el("div", "row");
+    r2.append(btn(S.sound ? "🔊 Töne an" : "🔇 Töne aus", "ghost small", () => { S.sound = !S.sound; save(); if(!S.sound) AMB.stop(); parentScreen("set"); }),
+      btn(S.amb !== false ? "🏟️ Hintergrundton an" : "🏟️ Hintergrundton aus", "ghost small", () => { S.amb = S.amb === false; save(); parentScreen("set"); }));
+    body.append(r2);
+    body.append(el("h3", "", "Klausurdatum"));
+    const r4 = el("div", "row"); const inp = el("input"); inp.type = "date"; inp.value = testDate(); inp.className = "dateinp";
+    inp.onchange = () => { if(inp.value){ S.testDate = inp.value; save(); toast("Klausurdatum gespeichert: " + fmtDay(inp.value, true)); } };
+    r4.append(inp, btn("Zurücksetzen", "ghost small", () => { delete S.testDate; save(); parentScreen("set"); }));
+    body.append(r4, el("p", "small", "Countdown und Fahrplan richten sich nach diesem Datum."));
+    body.append(el("h3", "", "Spielstand"));
+    body.append(el("p", "small", "Der Spielstand liegt nur im Browser dieses Geräts. Zum Umziehen auf ein anderes Gerät: Sicherungscode kopieren und dort einfügen."));
+    const ta = el("textarea", "savecode"); ta.rows = 3; ta.placeholder = "Sicherungscode hier einfügen …";
+    const r5 = el("div", "row");
+    r5.append(btn("📋 Sicherungscode erzeugen", "ghost small", () => { ta.value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); ta.select(); try{ navigator.clipboard.writeText(ta.value).then(() => toast("Code kopiert!"), () => {}); }catch(e){} }),
+      btn("📥 Code laden", "ghost small", () => { try{ const o = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim())))); if(!o || !o.v) throw 0; S = Object.assign(fresh(), o); save(); toast("Spielstand geladen!"); setTimeout(mapScreen, 900); }catch(e){ toast("Der Code passt nicht."); } }));
+    body.append(ta, r5);
+    const rb = btn("🗑️ Spielstand löschen", "ghost small"); confirm2(rb, "Wirklich alles löschen? Nochmal tippen", () => { localStorage.removeItem(KEY); S = fresh(); startScreen(); });
+    body.append(el("div", "row", ""), rb);
+  }
+  const r = el("div", "row noprint"); r.style.marginTop = "14px"; r.style.justifyContent = "center"; r.append(btn("◀ Karte", "ghost", () => mapScreen())); c.append(r);
 }
 
 /* ===== screens.js ===== */
@@ -2621,7 +2963,7 @@ function startScreen(){
   modes.append(mk("tiro", "🗡️ Tiro", "Anfänger: Formen aus Auswahl antippen, Übersetzungen auswählen, Hinweis bei mehrdeutigen Formen."),
                mk("gladiator", "⚔️ Gladiator", "Klausurtraining: Formen selbst eintippen, Übersetzungen aus Wortkarten bauen (mit Fallen). Mehr Schaden!"));
   c.append(modes);
-  c.append(el("p", "small", "Den Kampfstil kannst du jederzeit im Liber ändern."));
+  c.append(el("p", "small", "Den Kampfstil kannst du jederzeit im Menü ☰ unter „Einstellungen“ ändern."));
   const r2 = el("div", "row"); r2.style.justifyContent = "center"; r2.style.marginTop = "10px";
   if(!S.started) r2.append(btn("⚔️ Abenteuer starten", "gold pulse", () => { ac(); S.started = true; save(); prolog(); }));
   else { const nb = btn("Neues Spiel", "ghost small"); confirm2(nb, "Wirklich alles löschen? Nochmal tippen", () => { localStorage.removeItem(KEY); S = fresh(); startScreen(); }); r2.append(nb); }
@@ -2682,21 +3024,27 @@ function mapScreen(){
   s.append(el("div", "countdown center", "⏳ " + countdownText()));
   const mw = el("div", "mapwrap"); s.append(mw);
   mw.innerHTML = mapSVG();
-  // Route
+  // Route zwischen den echten Orten, Abzeichen daneben mit Verbindungslinie
   const pts = ARENAS.map(a => MAP_POS[a.id]);
   let route = `<svg class="route" viewBox="0 0 800 900" preserveAspectRatio="none">`;
   for(let i = 1; i < pts.length; i++){
-    const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], mx = (x1 + x2) / 2 + (i % 2 ? 50 : -50), my = (y1 + y2) / 2;
-    const done = i <= next - 0 && S.won[ARENAS[i - 1].id];
-    route += `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" stroke="${done ? "#ffe066" : "#fdf6e3"}" stroke-width="${done ? 7 : 5}" fill="none" stroke-dasharray="${done ? "0" : "12 10"}" opacity=".9"/>`;
+    const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, bend = Math.min(90, L * .35) * (i % 2 ? 1 : -1);
+    const mx = (x1 + x2) / 2 - dy / L * bend, my = (y1 + y2) / 2 + dx / L * bend;
+    const done = S.won[ARENAS[i - 1].id];
+    route += `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" stroke="${done ? "#ffe066" : "#fdf6e3"}" stroke-width="${done ? 6 : 4}" fill="none" stroke-dasharray="${done ? "0" : "10 9"}" opacity=".9"/>`;
   }
+  ARENAS.forEach(a => { const [x, y] = MAP_POS[a.id], [px, py] = MAP_PIN[a.id];
+    route += `<path d="M${x} ${y} L${px} ${py}" stroke="#2b1a0f" stroke-width="3" opacity=".7"/>`; });
+  ARENAS.forEach(a => { const [x, y] = MAP_POS[a.id];
+    route += `<circle cx="${x}" cy="${y}" r="7" fill="${S.won[a.id] ? "#ffe066" : "#c0392b"}" stroke="#fff" stroke-width="2.5"/>`; });
   route += "</svg>"; mw.insertAdjacentHTML("beforeend", route);
   ARENAS.forEach((a, i) => {
-    const [x, y] = MAP_POS[a.id];
+    const [x, y] = MAP_PIN[a.id];
     const won = S.won[a.id], locked = i > next, isNext = i === next;
     const n = el("button", "node" + (locked ? " locked" : "") + (isNext ? " next" : ""));
     n.style.left = (x / 8) + "%"; n.style.top = (y / 9) + "%";
-    n.innerHTML = `<div class="pin">${a.boss ? fighterSVG("invictus").replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"') : fighterSVG(a.foe).replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"')}</div><div class="lbl">${i + 1}. ${a.name}</div>${won ? `<div class="stars">${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
+    n.innerHTML = `<div class="pin">${a.boss ? fighterSVG("invictus").replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"') : fighterSVG(a.foe).replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"')}</div><div class="lbl">${i + 1}.<span class="nm"> ${a.name}</span></div>${won ? `<div class="stars">${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
     n.onclick = () => { sfx("click"); if(locked){ toast(`🔒 Besiege erst ${CAST[ARENAS[i - 1].foe].name} in ${ARENAS[i - 1].name}!`); return; } arenaMenu(a); };
     mw.append(n);
   });
@@ -2711,7 +3059,10 @@ function mapScreen(){
   g.append(mb("🫏", "Übungsplatz", trainingMenu, !trainedToday && next > 0),
            mb("🏪", "Taberna", shopScreen),
            mb("📜", "Liber", liberScreen),
-           mb("📝", "Generalprobe", examStart, S.bossWon && !S.exam));
+           mb("📝", "Generalprobe", examStart, S.bossWon && !S.exam),
+           mb("🧭", "Fahrplan", planScreen),
+           mb("👪", "Eltern", () => parentScreen("over")));
+  g.classList.add("six");
   if(S.revenge.length) s.append(el("p", "small center", `👊 ${S.revenge.length} Rache-Gegner warten auf dich (Formen, die du schon einmal falsch hattest).`));
 }
 
@@ -3012,7 +3363,7 @@ function liberScreen(tab = "tab"){
   const c = el("div", "card"); s.append(c);
   c.append(el("h2", "", "📜 Liber – dein Lernbuch"));
   const bar = el("div", "tabsbar noprint"); c.append(bar);
-  [["tab","Tabellen"],["voc","Vokabeln"],["err","Meine Fehler"],["prog","Fortschritt"],["par","Eltern & Einstellungen"]].forEach(([k, n]) => {
+  [["tab","Tabellen"],["voc","Vokabeln"],["err","Meine Fehler"],["prog","Fortschritt"]].forEach(([k, n]) => {
     const b = el("button", k === tab ? "on" : "", n); b.onclick = () => liberScreen(k); bar.append(b);
   });
   const body = el("div"); c.append(body);
@@ -3046,6 +3397,7 @@ function liberScreen(tab = "tab"){
     });
     body.append(el("h3", "", "Arenen"));
     body.append(el("p", "", ARENAS.map(a => `${a.name}: ${S.won[a.id] ? "★".repeat(S.won[a.id].stars) : "–"}`).join(" · ")));
+    const rp = el("div", "row"); rp.append(btn("🧭 Mein Fahrplan", "gold small", planScreen), btn("👪 Elternbereich", "ghost small", () => parentScreen("over"))); body.append(rp);
     if(S.exam) body.append(el("p", "", `📝 Generalprobe: zuletzt <b>${S.exam.pts} / ${S.exam.max}</b> Punkte (${S.exam.date}), bestes Ergebnis ${S.examBest} Punkte.`));
   }
   if(tab === "par"){
@@ -3087,13 +3439,13 @@ function examStart(){
 function exam(){
   const E = {a:0, b1:0, b2:0, c:0};
   const MAX = {a:10, b1:4, b2:EXAM.sents.length * 2, c:EXAM.analyze.length + EXAM.build.length};
-  const s = screen(); const c = el("div", "card"); s.append(c);
+  const s = screen("exam"); const c = el("div", "card"); s.append(c);
   // Teil A
   c.append(el("div", "exam-part", "Teil A: Vokabeln"), el("p", "", "Schreibe die deutsche Bedeutung."));
   const words = pickVocab(10, 4, 3);
   vocabRound(c, words, right => { E.a = right; partB(); }, {typed:true});
   function partB(){
-    const s2 = screen(); const c2 = el("div", "card"); s2.append(c2);
+    const s2 = screen("exam"); const c2 = el("div", "card"); s2.append(c2);
     c2.append(el("div", "exam-part", "Teil B: Übersetzung"), el("h3", "", `„${EXAM.title}“`), el("p", "small", EXAM.intro));
     c2.append(el("p", "", "<b>Aufgabe vor der Übersetzung:</b> Markiere im Text alle Prädikate."));
     const box = el("div", "ttext"); c2.append(box);
@@ -3122,7 +3474,7 @@ function exam(){
     const r = el("div", "row"); r.style.justifyContent = "center"; r.style.marginTop = "10px"; r.append(go); c2.append(r, fb);
   }
   function partB2(){
-    const s3 = screen(); const c3 = el("div", "card"); s3.append(c3);
+    const s3 = screen("exam"); const c3 = el("div", "card"); s3.append(c3);
     c3.append(el("div", "exam-part", "Teil B: Übersetzung"), el("p", "", "Übersetze Satz für Satz (hier oder auf Papier). Dann vergleiche mit der Musterlösung und bewerte dich ehrlich: <b>2</b> = alles richtig, <b>1</b> = kleine Fehler, <b>0</b> = Sinn falsch."));
     let k = 0;
     const work = el("div"); c3.append(work);
@@ -3148,7 +3500,7 @@ function exam(){
     nx();
   }
   function partC(){
-    const s4 = screen(); const c4 = el("div", "card"); s4.append(c4);
+    const s4 = screen("exam"); const c4 = el("div", "card"); s4.append(c4);
     c4.append(el("div", "exam-part", "Teil C: Grammatik"));
     c4.append(el("h3", "", "1. Bestimme Kasus und Numerus. Gib bei mehrdeutigen Formen alle Möglichkeiten an."));
     const rows = [];
@@ -3192,6 +3544,7 @@ function exam(){
     const pts = E.a + E.b1 + E.b2 + E.c, max = MAX.a + MAX.b1 + MAX.b2 + MAX.c;
     S.exam = {pts, max, date:today(), parts:E};
     S.examBest = Math.max(S.examBest || 0, pts);
+    S.examHist = (S.examHist || []).concat([{pts, max, date:today()}]).slice(-10);
     S.denare += 20; save();
     const pct = Math.round(pts / max * 100);
     const s5 = screen(); const c5 = el("div", "card"); s5.append(c5);
@@ -3241,6 +3594,7 @@ function certificate(){
 /* ---------- Boot ---------- */
 function boot(){
   load();
+  initActivity();
   startScreen();
   document.addEventListener("pointerdown", () => ac(), {once:true});
 }

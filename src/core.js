@@ -17,7 +17,7 @@ function arenaIndex(id){ return ARENAS.findIndex(a => a.id === id); }
 function unlockedUpTo(){ let i = 0; while(i < ARENAS.length && S.won[ARENAS[i].id]) i++; return i; } // Index der nächsten offenen Arena
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 function daysLeft(){
-  const t = new Date(CLASS_TEST + "T08:00:00"), n = new Date();
+  const t = new Date(testDate() + "T08:00:00"), n = new Date();
   return Math.ceil((t - n) / 864e5);
 }
 
@@ -25,6 +25,7 @@ function daysLeft(){
 function rec(sk, ok){
   const s = S.skill[sk] || (S.skill[sk] = {ok:0, bad:0, hist:""});
   ok ? s.ok++ : s.bad++;
+  const dr = dayRec(); dr.a++; if(ok) dr.ok++;
   s.hist = (s.hist + (ok ? "1" : "0")).slice(-12);
 }
 function mastery(sk){
@@ -151,8 +152,9 @@ function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 function screen(cls){
   clearTimers();
   if(!screen.keepAmb) AMB.stop();
+  screen.cur = cls || "";
   const a = APP(); a.innerHTML = ""; window.scrollTo(0, 0);
-  const s = el("div", "screen " + (cls || "")); a.append(s); return s;
+  const s = el("div", "screen " + (cls || "")); a.append(s); addMenuFab(cls); return s;
 }
 function modal(html, buttons = [["OK", "gold"]], sticky = false){
   const m = el("div", "modal"), c = el("div", "card");
