@@ -185,7 +185,10 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .superbg{position:absolute;inset:0;z-index:2;background:repeating-conic-gradient(from 0deg at 30% 60%,rgba(255,193,7,.55) 0 8deg,rgba(255,87,34,.25) 8deg 16deg);animation:spin 1.6s linear,fade 1.6s forwards;pointer-events:none}
 @keyframes spin{to{filter:hue-rotate(60deg)}}
 @keyframes fade{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
-.pulla-box{position:absolute;z-index:4;top:30%;left:50%;transform:translateX(-50%);width:64px;transition:transform .2s}
+.pulla-box{position:absolute;z-index:4;bottom:15%;left:1.5%;width:66px;transition:transform .2s}
+.pulla-box::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-26px;height:28px;border-radius:4px;background:repeating-linear-gradient(90deg,#8e5a2b 0 12px,#7a4a22 12px 14px);border:3px solid #1b120c;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.pulla-box.talk{animation:talk .3s 3}
+@keyframes talk{50%{transform:translateY(-6px) rotate(-6deg)}}
 .pulla-box.cheer{animation:cheer .4s 3}
 @keyframes cheer{50%{transform:translateX(-50%) translateY(-18px) rotate(-8deg)}}
 .pulla-box svg{width:100%}
@@ -449,6 +452,14 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .fold summary{cursor:pointer;color:var(--gold);font-weight:bold;min-height:32px;display:flex;align-items:center}
 .fb.tip{border:2px dashed var(--gold);background:rgba(244,196,48,.1)}
 @media (max-width:600px){.fb.sheet{max-height:50vh;font-size:16px}.sh-head .la{font-size:22px}}
+
+/* Pullas Sprechblase */
+.bubble.ptip{white-space:normal;overflow:visible;text-overflow:clip;max-height:none;top:auto;bottom:calc(15% + 92px);left:1.5%;right:auto;max-width:min(62%,440px);font-size:17px;font-style:normal;font-weight:normal;line-height:1.35;padding:8px 12px;border-radius:14px;background:#fffbe9;z-index:8}
+.bubble.ptip b{color:#b9770e}
+.bubble.ptip::after{content:"";position:absolute;left:26px;bottom:-14px;border:8px solid transparent;border-top:10px solid #000}
+.bubble.ptip.box{top:12%;bottom:auto;left:50%;transform:translateX(-50%)}
+.bubble.ptip.box::after{display:none}
+@media (max-width:600px){.pulla-box{width:46px;bottom:17%}.bubble.ptip{font-size:14px;bottom:calc(17% + 66px);max-width:78%}}
 </style>
 
 </head>
@@ -2289,6 +2300,17 @@ function bubble(side, txt){
   if(!txt) return;
   const b = el("div", "bubble " + side, txt); F.el.st.append(b);
 }
+/* Pulla steht hinter Paulus und gibt Tipps per Sprechblase */
+function pullaSay(txt, stay){
+  if(!F || !F.el) return;
+  F.el.st.querySelectorAll(".ptip").forEach(b => b.remove());
+  const b = el("div", "bubble ptip" + (F.el.st.querySelector(".pulla-box") ? "" : " box"), `<b>Pulla:</b> ${txt}`);
+  b.onclick = () => b.remove();
+  F.el.st.append(b);
+  const pb = F.el.st.querySelector(".pulla-box"); if(pb) anim(pb, "talk", 900);
+  sfx("click");
+  if(!stay) later(() => b.remove(), 2600);
+}
 function cheer(){
   const pb = F.el.st.querySelector(".pulla-box"); if(pb) anim(pb, "cheer", 1300);
   F.el.st.classList.add("cheering"); later(() => F.el.st.classList.remove("cheering"), 1500);
@@ -2372,7 +2394,7 @@ function ask(q, mode){
   // Aktionen
   const act = el("div", "actions");
   const tip = el("button", "abtn", `<span class="ic">🐔</span>Pullas Tipp`);
-  tip.onclick = () => { sfx("click"); q.helped = true; fb.className = "fb ok tip"; fb.innerHTML = `<b>Pulla:</b> ${q.hint}`; };
+  tip.onclick = () => { sfx("click"); q.helped = true; pullaSay(q.hint, true); };
   const tab = el("button", "abtn", `<span class="ic">📜</span>Tabula`);
   tab.onclick = () => { sfx("click"); q.helped = true; modal(`<h2>Tabula</h2>${(TABULA[q.sk] || TABULA.ao)()}`, [["Zurück in den Kampf", "gold"]]); };
   act.append(tip, tab);
@@ -2502,6 +2524,7 @@ function resolve(q, mode, ok, fb){
     else if(F.phase === 2){ F.storm++; hurtPaul(8); }
     else if(mode === "parry"){ hurtPaul(S.mode === "gladiator" ? 14 : 12); }
     else { anim(F.el.p1, "lunge", 400); later(() => { callout("Daneben!", "small"); hurtPaul(6); }, 350); }
+    pullaSay(rnd(["Gack! Nicht schlimm, schau dir die Lösung an!", "Kopf hoch, Paule! Gleich nochmal!", "Gack! Die merken wir uns!", "Das war knapp! Beim nächsten Mal sitzt es."]));
     fb.className = "fb bad sheet";
     fb.innerHTML = `<div class="sh-head"><span class="sh-x">✗</span><div><small>Richtig wäre</small><b class="la">${ansTxt}</b></div></div>` + foldTables(q.explain) + `<p class="small">Diese Form kommt später als Rache-Gegner zurück. 💪</p>`;
     const go = el("div", "go"); go.append(btn("Weiter ▶", "gold", () => { fb.className = "fb hidden"; nextTurn(); }));

@@ -172,7 +172,10 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .superbg{position:absolute;inset:0;z-index:2;background:repeating-conic-gradient(from 0deg at 30% 60%,rgba(255,193,7,.55) 0 8deg,rgba(255,87,34,.25) 8deg 16deg);animation:spin 1.6s linear,fade 1.6s forwards;pointer-events:none}
 @keyframes spin{to{filter:hue-rotate(60deg)}}
 @keyframes fade{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
-.pulla-box{position:absolute;z-index:4;top:30%;left:50%;transform:translateX(-50%);width:64px;transition:transform .2s}
+.pulla-box{position:absolute;z-index:4;bottom:15%;left:1.5%;width:66px;transition:transform .2s}
+.pulla-box::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-26px;height:28px;border-radius:4px;background:repeating-linear-gradient(90deg,#8e5a2b 0 12px,#7a4a22 12px 14px);border:3px solid #1b120c;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.pulla-box.talk{animation:talk .3s 3}
+@keyframes talk{50%{transform:translateY(-6px) rotate(-6deg)}}
 .pulla-box.cheer{animation:cheer .4s 3}
 @keyframes cheer{50%{transform:translateX(-50%) translateY(-18px) rotate(-8deg)}}
 .pulla-box svg{width:100%}
@@ -436,3 +439,11 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .fold summary{cursor:pointer;color:var(--gold);font-weight:bold;min-height:32px;display:flex;align-items:center}
 .fb.tip{border:2px dashed var(--gold);background:rgba(244,196,48,.1)}
 @media (max-width:600px){.fb.sheet{max-height:50vh;font-size:16px}.sh-head .la{font-size:22px}}
+
+/* Pullas Sprechblase */
+.bubble.ptip{white-space:normal;overflow:visible;text-overflow:clip;max-height:none;top:auto;bottom:calc(15% + 92px);left:1.5%;right:auto;max-width:min(62%,440px);font-size:17px;font-style:normal;font-weight:normal;line-height:1.35;padding:8px 12px;border-radius:14px;background:#fffbe9;z-index:8}
+.bubble.ptip b{color:#b9770e}
+.bubble.ptip::after{content:"";position:absolute;left:26px;bottom:-14px;border:8px solid transparent;border-top:10px solid #000}
+.bubble.ptip.box{top:12%;bottom:auto;left:50%;transform:translateX(-50%)}
+.bubble.ptip.box::after{display:none}
+@media (max-width:600px){.pulla-box{width:46px;bottom:17%}.bubble.ptip{font-size:14px;bottom:calc(17% + 66px);max-width:78%}}

@@ -83,6 +83,17 @@ function bubble(side, txt){
   if(!txt) return;
   const b = el("div", "bubble " + side, txt); F.el.st.append(b);
 }
+/* Pulla steht hinter Paulus und gibt Tipps per Sprechblase */
+function pullaSay(txt, stay){
+  if(!F || !F.el) return;
+  F.el.st.querySelectorAll(".ptip").forEach(b => b.remove());
+  const b = el("div", "bubble ptip" + (F.el.st.querySelector(".pulla-box") ? "" : " box"), `<b>Pulla:</b> ${txt}`);
+  b.onclick = () => b.remove();
+  F.el.st.append(b);
+  const pb = F.el.st.querySelector(".pulla-box"); if(pb) anim(pb, "talk", 900);
+  sfx("click");
+  if(!stay) later(() => b.remove(), 2600);
+}
 function cheer(){
   const pb = F.el.st.querySelector(".pulla-box"); if(pb) anim(pb, "cheer", 1300);
   F.el.st.classList.add("cheering"); later(() => F.el.st.classList.remove("cheering"), 1500);
@@ -166,7 +177,7 @@ function ask(q, mode){
   // Aktionen
   const act = el("div", "actions");
   const tip = el("button", "abtn", `<span class="ic">🐔</span>Pullas Tipp`);
-  tip.onclick = () => { sfx("click"); q.helped = true; fb.className = "fb ok tip"; fb.innerHTML = `<b>Pulla:</b> ${q.hint}`; };
+  tip.onclick = () => { sfx("click"); q.helped = true; pullaSay(q.hint, true); };
   const tab = el("button", "abtn", `<span class="ic">📜</span>Tabula`);
   tab.onclick = () => { sfx("click"); q.helped = true; modal(`<h2>Tabula</h2>${(TABULA[q.sk] || TABULA.ao)()}`, [["Zurück in den Kampf", "gold"]]); };
   act.append(tip, tab);
@@ -296,6 +307,7 @@ function resolve(q, mode, ok, fb){
     else if(F.phase === 2){ F.storm++; hurtPaul(8); }
     else if(mode === "parry"){ hurtPaul(S.mode === "gladiator" ? 14 : 12); }
     else { anim(F.el.p1, "lunge", 400); later(() => { callout("Daneben!", "small"); hurtPaul(6); }, 350); }
+    pullaSay(rnd(["Gack! Nicht schlimm, schau dir die Lösung an!", "Kopf hoch, Paule! Gleich nochmal!", "Gack! Die merken wir uns!", "Das war knapp! Beim nächsten Mal sitzt es."]));
     fb.className = "fb bad sheet";
     fb.innerHTML = `<div class="sh-head"><span class="sh-x">✗</span><div><small>Richtig wäre</small><b class="la">${ansTxt}</b></div></div>` + foldTables(q.explain) + `<p class="small">Diese Form kommt später als Rache-Gegner zurück. 💪</p>`;
     const go = el("div", "go"); go.append(btn("Weiter ▶", "gold", () => { fb.className = "fb hidden"; nextTurn(); }));
