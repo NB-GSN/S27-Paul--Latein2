@@ -13,6 +13,7 @@ const FIGHTERS = {
   ursus:   {skin:"#e8b98a", tunic:"#4e342e", helmet:"bear", shield:"round", shieldCol:"#6d4c41", weapon:"axe", beard:"#d35400", big:true, torso:"fur"},
   rigidus: {skin:"#e3b98f", tunic:"#922b21", crest:"#c0392b", helmet:"praet", shield:"scutum", shieldCol:"#7b241c", weapon:"spear", cape:"#641e16", torso:"lorica"},
   invictus:{skin:"#c68642", tunic:"#1c1c1c", crest:"#f1c40f", helmet:"mask", shield:"scutum", shieldCol:"#b7950b", weapon:"gladius", swordGold:true, cape:"#4a235a", big:true, torso:"cuirass"},
+  rufus:   {skin:"#e0ac69", tunic:"#8e3b26", helmet:"bald", hair:"#c9ced3", shield:"none", weapon:"vitis", beard:"#c9ced3", torso:"tunic", mentor:true, scar:true, harness:true, cape:"#5d4037", big:true},
   palus:   {post:true},
 };
 
@@ -74,6 +75,8 @@ function fighterSVG(key, extra = {}){
       <path d="M58.5 -48 L49 -14 L58.5 -6 L68 -14Z" fill="${BL}" ${ol(2.5)}/><path d="M58.5 -44 v34" stroke="#fff" stroke-width="1.5" opacity=".8"/><rect x="53" y="-8" width="11" height="8" rx="2" fill="${BR}" ${ol(2)}/>`;
   if(o.weapon === "axe") wpn = `<rect x="55" y="6" width="8" height="108" rx="3" fill="#6e3b10" ${ol(2.5)}/><path d="M57.5 12 v96" stroke="#a0612b" stroke-width="2"/>
       <path d="M60 12 Q30 -2 24 34 Q40 28 60 40Z" fill="${ST}" ${ol(2.5)}/><path d="M60 14 Q90 2 94 30 Q78 26 60 38Z" fill="${ST}" ${ol(2.5)}/><path d="M30 28 Q36 10 52 12 M88 26 Q84 12 70 12" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`;
+  if(o.weapon === "vitis") wpn = `<path d="M56 96 Q54 40 62 -8" stroke="${OL}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M56 96 Q54 40 62 -8" stroke="#8e5a2b" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+      ${[10, 34, 58, 80].map(y => `<path d="M${54 + (96 - y) * .02} ${y} l6 -3" stroke="#5d3a1a" stroke-width="2.5" stroke-linecap="round"/>`).join("")}<path d="M58 -4 Q55 40 56 90" stroke="#c08a52" stroke-width="1.8" fill="none"/>`;
   const armW = o.young ? 13 : o.big ? 17 : 15;
   let wArm = limb([[92, 114, 74, 100, armW + 2, armW], [74, 100, 60, 90, armW, armW - 2]], skin, -1);
   if(o.manica) wArm += `<g>${[0, 1, 2, 3].map(i => { const t = i / 4, x = 90 - t * 28, y = 112 - t * 20; return `<path d="${seg(x, y, x - 7, y - 5, armW + 5, armW + 4)}" fill="${ST}" ${ol(2)}/>`; }).join("")}</g>`;
@@ -115,6 +118,8 @@ function fighterSVG(key, extra = {}){
       <path d="M100 116 q6 -6 12 0 q6 -6 12 0 l-12 10z" fill="#7a5a00" opacity=".6"/>${shadowR}
       <path d="M90 112 Q100 104 110 106 Q96 120 94 134 Q88 124 90 112Z" fill="#fff" opacity=".35"/>`;
   }
+  if(o.harness) torso += `<path d="M88 106 L140 150" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M88 106 L140 150" stroke="#6b3f1f" stroke-width="7.5" stroke-linecap="round"/>${[[100, 116], [114, 128], [128, 140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${GD}"/>`).join("")}
+    <path d="M80 104 Q90 96 104 100 L100 116 Q88 112 82 118Z" fill="#6b3f1f" ${ol(2.5)}/>`;
   if(o.galerus) torso += `<path d="M76 96 L96 86 L104 116 L84 124Z" fill="${ST}" ${ol(2.5)}/><path d="M82 100 L96 94" stroke="#fff" stroke-width="2" opacity=".7"/>`;
   const skirt = `<path d="${skirtD}" fill="${o.torso === "cuirass" ? "#1c1c1c" : o.torso === "bare" || o.torso === "fur" ? tun : tun}" ${ol()}/>
     <path d="M90 162 L86 190 M104 164 L102 194 M120 164 L121 194 M135 162 L139 191" stroke="${o.torso === "cuirass" ? "#444" : tunD}" stroke-width="2.5" fill="none"/>
@@ -124,7 +129,7 @@ function fighterSVG(key, extra = {}){
     <rect x="103" y="145" width="20" height="19" rx="4" fill="${GD}" ${ol(2)}/><rect x="108" y="150" width="10" height="9" rx="2" fill="none" stroke="#7a5a00" stroke-width="2"/>`;
 
   /* ---------- Schild (vorderer Arm) ---------- */
-  const frontArm = limb([[132, 114, 148, 136, armW + 2, armW], [148, 136, 150, 150, armW, armW - 2]], skin, 1);
+  const frontArm = limb([[132, 114, 148, 136, armW + 2, armW], [148, 136, 150, 150, armW, armW - 2]], skin, 1) + (o.shield === "none" ? `<circle cx="150" cy="152" r="9" fill="${skin}" ${ol()}/>` : "");
   let shield = "";
   if(o.shield === "scutum"){
     const em = o.shieldGold ? "#fff3b0" : key === "invictus" ? "#4a235a" : "#f4c430";
@@ -159,14 +164,15 @@ function fighterSVG(key, extra = {}){
   const faceBase = `<path d="${headD}" fill="${skin}" ${ol()}/><path d="M86 72 Q86 88 98 99 Q92 82 94 64Z" fill="#000" opacity=".12"/>
     <path d="M140 66 Q149 74 141 80" fill="${skin}" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>${ear}
     <ellipse cx="118" cy="84" rx="6" ry="4" fill="#e8765c" opacity="${o.female || o.young ? .4 : .2}"/>`;
-  const angry = !o.hero;
+  const angry = !o.hero && !o.mentor;
   const eyesN = `
     <ellipse cx="121" cy="70" rx="${o.young ? 6 : 5.5}" ry="${o.young ? 7.5 : 6.5}" fill="#fff" ${ol(2)}/><ellipse cx="136" cy="69" rx="4" ry="6" fill="#fff" ${ol(2)}/>
     <circle cx="123" cy="71" r="3.4" fill="${o.hero ? "#5b3a1a" : "#2b1a0f"}"/><circle cx="137.5" cy="70" r="2.8" fill="#2b1a0f"/>
     <circle cx="124.2" cy="69.6" r="1.2" fill="#fff"/><circle cx="138.4" cy="68.8" r="1" fill="#fff"/>
-    ${angry ? `<path d="M113 59 L129 65 M133 65 L143 60" stroke="${OL}" stroke-width="4.5" stroke-linecap="round"/>` : `<path d="M114 60 Q121 56 129 61 M133 61 Q138 58 142 60" stroke="${OL}" stroke-width="4" fill="none" stroke-linecap="round"/>`}
+    ${o.mentor ? `<path d="M112 60 Q120 53 130 60 M133 60 Q139 55 145 59" stroke="${OL}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M112 60 Q120 53 130 60 M133 60 Q139 55 145 59" stroke="${o.hair}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+      : angry ? `<path d="M113 59 L129 65 M133 65 L143 60" stroke="${OL}" stroke-width="4.5" stroke-linecap="round"/>` : `<path d="M114 60 Q121 56 129 61 M133 61 Q138 58 142 60" stroke="${OL}" stroke-width="4" fill="none" stroke-linecap="round"/>`}
     ${o.female ? `<path d="M115 64 l-3 -3 M117 63 l-2 -4" stroke="${OL}" stroke-width="2" stroke-linecap="round"/>` : ""}`;
-  const mouthN = o.hero ? `<path d="M122 88 Q131 93 139 86" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M137 84 l3 3" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`
+  const mouthN = o.hero || o.mentor ? `<path d="M122 88 Q131 93 139 86" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M137 84 l3 3" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`
     : `<path d="M121 85 Q131 82 141 85 Q139 94 131 94 Q123 94 121 85Z" fill="#5a1010" ${ol(2.5)}/><path d="M123 86 L139 86 L138 89 L124 89Z" fill="#fff"/><path d="M127 86 v3 M131 86 v3 M135 86 v3" stroke="#bbb" stroke-width="1"/>`;
   const exN = `<g class="ex-n">${eyesN}${mouthN}</g>`;
   const exHurt = `<g class="ex-hurt"><path d="M115 66 L125 71 L115 75 M142 64 L134 69 L142 74" stroke="${OL}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -178,7 +184,7 @@ function fighterSVG(key, extra = {}){
   const exKo = `<g class="ex-ko"><path d="M116 65 l10 10 M126 65 l-10 10 M132 64 l9 10 M141 64 l-9 10" stroke="${OL}" stroke-width="3.5" stroke-linecap="round"/>
     <path d="M121 89 q4 -4 8 0 q4 4 8 0" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
   const scar = o.scar ? `<path d="M126 74 L134 86 M127 79 l4 -2 M130 83 l4 -2" stroke="#a04040" stroke-width="2" stroke-linecap="round"/>` : "";
-  const beard = o.beard ? `<path d="M88 84 Q92 104 112 108 Q134 108 141 88 Q136 96 130 96 Q124 92 114 96 Q102 98 96 90 Q92 92 88 84Z" fill="${o.beard}" ${ol(2.5)}/><path d="M104 100 q4 4 8 4 M118 102 q6 -1 10 -5" stroke="${shade(o.beard, -25)}" stroke-width="2" fill="none"/>` : "";
+  const beard = o.mentor ? `<path d="M88 80 Q86 112 112 122 Q140 118 146 88 Q140 96 132 94 Q122 92 114 96 Q102 96 96 88 Q92 86 88 80Z" fill="${o.beard}" ${ol(2.5)}/><path d="M100 102 q6 8 12 10 M118 104 q2 8 -2 14 M130 100 q2 6 0 12" stroke="#8f969b" stroke-width="2" fill="none"/>` : o.beard ? `<path d="M88 84 Q92 104 112 108 Q134 108 141 88 Q136 96 130 96 Q124 92 114 96 Q102 98 96 90 Q92 92 88 84Z" fill="${o.beard}" ${ol(2.5)}/><path d="M104 100 q4 4 8 4 M118 102 q6 -1 10 -5" stroke="${shade(o.beard, -25)}" stroke-width="2" fill="none"/>` : "";
   const crest = o.crest || "#e74c3c", crD = shade(crest, -30);
   const crestArc = (h = 40) => {
     const t = 40 - h, m = 44 - h * .45;
@@ -234,13 +240,18 @@ function fighterSVG(key, extra = {}){
         <path d="M92 48 Q100 36 116 35" stroke="#fff" stroke-width="3.5" fill="none" opacity=".8" stroke-linecap="round"/>
         <path d="M94 66 Q92 84 100 98" stroke="#7a5a00" stroke-width="2.5" fill="none"/>`;
       break;
+    case "bald":
+      helm = `<ellipse cx="104" cy="50" rx="10" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 104 50)"/>
+        <path d="M86 84 Q78 62 88 52 Q90 66 96 72Z" fill="${o.hair}" ${ol(2)}/><path d="M86 66 Q88 58 92 56" stroke="#8f969b" stroke-width="1.5" fill="none"/>`;
+      break;
     case "none":
       helm = `<path d="M84 74 Q78 32 116 34 Q146 36 144 60 Q136 50 126 52 Q128 44 118 46 Q114 52 104 50 Q100 58 96 56 Q96 66 92 76Z" fill="${o.hair}" ${ol(2.5)}/>
         <path d="M86 56 Q114 46 146 54" stroke="#c0392b" stroke-width="5" fill="none"/><path d="M86 56 Q80 66 74 70 M86 58 Q82 70 80 76" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
         <path d="M100 40 Q110 36 124 38" stroke="#fff" stroke-width="2" fill="none" opacity=".35"/>`;
       break;
   }
-  const faceAll = `${faceBase}${scar}${exN}${exHurt}${exWin}${exKo}${beard}`;
+  const stache = o.mentor ? `<path d="M116 86 Q126 78 133 84 Q140 78 148 86 Q142 92 133 89 Q124 93 116 86Z" fill="#e5e8e8" ${ol(2.2)}/><path d="M124 96 Q132 100 140 95" stroke="#5a1010" stroke-width="3" fill="none" stroke-linecap="round"/>` : "";
+  const faceAll = `${faceBase}${scar}${exN}${exHurt}${exWin}${exKo}${beard}${stache}`;
   const head = o.helmet === "mask" ? `${helm}<g class="ex-hurt"><path d="M110 64 L146 70" stroke="#fff" stroke-width="3"/></g>` : `${hairBack}${faceAll}${helm}`;
   const pullaOn = extra.pullaOnHelm ? `<g transform="translate(${hx - 20},${hy - 100 + (o.helmet === "kid" ? -6 : 0)}) scale(.32)">${pullaInner({helm:extra.pullaHelm})}</g>` : "";
   const trail = `<path class="trail" d="M10 38 A113 113 0 0 1 205 123" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity="0"/>`;
@@ -283,12 +294,100 @@ function pullaInner(o = {}){
 }
 function pullaSVG(o = {}){ return `<svg viewBox="0 -6 130 136" class="pulla" aria-hidden="true">${pullaInner(o)}</svg>`; }
 
+/* Porträts der Nebenfiguren im Comic-Stil */
+function portraitBG(c1, c2){ return `<circle cx="60" cy="60" r="60" fill="${c1}"/><circle cx="60" cy="48" r="46" fill="${c2}" opacity=".7"/>`; }
+const PORTRAITS = {
+  rufus(){
+    const sk = "#e0ac69", skD = shade(sk, -20), gr = "#c9ced3", grD = "#8f969b";
+    return `${portraitBG("#e7c48f", "#f6deb0")}
+      <path d="M86 122 L106 30" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="M86 122 L106 30" stroke="#8e5a2b" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M100 56 l5 2 M97 72 l5 2 M93 90 l5 2" stroke="#5d3a1a" stroke-width="2"/>
+      <path d="M8 122 Q12 92 40 85 L80 85 Q108 92 112 122Z" fill="#8e3b26" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M14 104 Q22 86 42 84 L48 96 Q30 98 22 112Z" fill="#6b3f1f" stroke="${OL}" stroke-width="2.5"/><path d="M20 98 q8 -6 16 -8" stroke="#a0612b" stroke-width="2" fill="none"/>
+      <path d="M36 88 L84 122" stroke="${OL}" stroke-width="12" stroke-linecap="round"/><path d="M36 88 L84 122" stroke="#6b3f1f" stroke-width="8" stroke-linecap="round"/>
+      ${[[46, 95], [58, 103.5], [70, 112]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#f4c430" stroke="${OL}" stroke-width="1"/>`).join("")}
+      <path d="M49 74 L49 90 Q60 96 71 90 L71 74Z" fill="${skD}" stroke="${OL}" stroke-width="2.5"/>
+      <ellipse cx="33" cy="58" rx="6" ry="9" fill="${sk}" stroke="${OL}" stroke-width="2.5"/><ellipse cx="87" cy="58" rx="6" ry="9" fill="${sk}" stroke="${OL}" stroke-width="2.5"/>
+      <path d="M33 56 Q60 -2 87 56 Q88 82 76 92 Q60 102 44 92 Q32 82 33 56Z" fill="${sk}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M36 60 Q36 80 46 90 Q40 74 42 58Z" fill="#000" opacity=".12"/>
+      <ellipse cx="50" cy="28" rx="8" ry="4" fill="#fff" opacity=".35" transform="rotate(-25 50 28)"/>
+      <path d="M33 62 Q28 44 38 36 Q36 50 40 58Z M87 62 Q92 44 82 36 Q84 50 80 58Z" fill="${gr}" stroke="${OL}" stroke-width="2"/>
+      <path d="M38 40 Q46 40 54 44" stroke="${OL}" stroke-width="2" fill="none" opacity=".3"/>
+      <path d="M39 46 Q47 41 55 46" stroke="${OL}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M39 46 Q47 41 55 46" stroke="${gr}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M65 47 Q73 40 81 44" stroke="${OL}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M65 47 Q73 40 81 44" stroke="${gr}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="47" cy="54" rx="5" ry="5.5" fill="#fff" stroke="${OL}" stroke-width="2"/><circle cx="48" cy="55" r="2.8" fill="#3b6e8f"/><circle cx="48" cy="55" r="1.4" fill="${OL}"/><circle cx="49.2" cy="53.6" r="1" fill="#fff"/>
+      <path d="M67 55 Q73 52 79 55" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M72 38 L77 62" stroke="#b5654a" stroke-width="2.5"/><path d="M71 44 l5 -1 M73 51 l5 -1 M74 58 l5 -1" stroke="#b5654a" stroke-width="1.6"/>
+      <path d="M58 52 Q53 66 56 70 Q61 73 66 69 Q64 62 62 52" fill="${sk}" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M57 60 l5 -2" stroke="${OL}" stroke-width="1.4" opacity=".6"/>
+      <path d="M38 66 Q36 98 60 104 Q84 98 82 66 Q78 78 70 76 Q60 80 50 76 Q42 78 38 66Z" fill="${gr}" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M46 92 q6 6 14 6 M60 98 q8 0 14 -6 M50 84 v8 M70 84 v8" stroke="${grD}" stroke-width="2" fill="none"/>
+      <path d="M42 72 Q52 66 60 72 Q68 66 78 72 Q74 80 66 78 Q60 76 54 78 Q46 80 42 72Z" fill="#e5e8e8" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M52 83 Q60 88 68 83" stroke="#5a1010" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M38 52 l-3 -2 M82 52 l3 -2" stroke="${OL}" stroke-width="1.5" opacity=".5"/>`;
+  },
+  titus(){
+    const sk = "#e8b98a";
+    const leaves = [...Array(10)].map((_, i) => { const a = Math.PI * (1.02 + i * .107), x = 60 + Math.cos(a) * 31, y = 50 + Math.sin(a) * 31; return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="7" ry="3.6" transform="rotate(${f1(a * 180 / Math.PI + 60)} ${f1(x)} ${f1(y)})" fill="${i % 2 ? "#27ae60" : "#2ecc71"}" stroke="${OL}" stroke-width="1.5"/>`; }).join("");
+    return `${portraitBG("#c39bd3", "#ead6f2")}
+      <path d="M8 122 Q12 92 40 85 L80 85 Q108 92 112 122Z" fill="#6c3483" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M28 88 Q60 118 98 96 L104 108 Q62 128 22 96Z" fill="#f5eef8" stroke="${OL}" stroke-width="2.5"/><path d="M26 92 Q60 120 100 100" stroke="#f4c430" stroke-width="3" fill="none"/>
+      <circle cx="78" cy="94" r="5" fill="url(#ptgd)" stroke="${OL}" stroke-width="2"/>
+      <path d="M49 74 L49 90 Q60 96 71 90 L71 74Z" fill="${shade(sk, -18)}" stroke="${OL}" stroke-width="2.5"/>
+      <ellipse cx="33" cy="58" rx="6" ry="9" fill="${sk}" stroke="${OL}" stroke-width="2.5"/><ellipse cx="87" cy="58" rx="6" ry="9" fill="${sk}" stroke="${OL}" stroke-width="2.5"/>
+      <path d="M33 54 Q34 20 60 20 Q86 20 87 54 Q89 80 78 92 Q60 104 42 92 Q31 80 33 54Z" fill="${sk}" stroke="${OL}" stroke-width="3"/>
+      <path d="M36 60 Q36 82 48 92 Q40 76 42 58Z" fill="#000" opacity=".1"/>
+      <path d="M34 48 Q32 22 60 20 Q88 22 86 48 Q80 36 72 38 Q66 32 60 36 Q54 32 48 38 Q40 36 34 48Z" fill="#4a2c17" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+      ${[40, 48, 56, 64, 72, 80].map((x, i) => `<path d="M${x - 4} ${40 - (i % 2) * 2} q4 -6 8 0" stroke="#7a4a26" stroke-width="2" fill="none"/>`).join("")}
+      ${leaves}<circle cx="60" cy="18" r="4" fill="url(#ptgd)" stroke="${OL}" stroke-width="1.5"/>
+      <path d="M41 50 Q47 46 54 50 M66 50 Q73 46 79 50" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="48" cy="58" rx="4.6" ry="5.2" fill="#fff" stroke="${OL}" stroke-width="2"/><ellipse cx="72" cy="58" rx="4.6" ry="5.2" fill="#fff" stroke="${OL}" stroke-width="2"/>
+      <circle cx="49" cy="59" r="2.6" fill="#5b3a1a"/><circle cx="73" cy="59" r="2.6" fill="#5b3a1a"/><circle cx="50" cy="58" r=".9" fill="#fff"/><circle cx="74" cy="58" r=".9" fill="#fff"/>
+      <path d="M60 58 Q57 68 59 71 Q62 73 65 70" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="44" cy="72" rx="6" ry="4" fill="#e8765c" opacity=".35"/><ellipse cx="76" cy="72" rx="6" ry="4" fill="#e8765c" opacity=".35"/>
+      <path d="M49 78 Q60 88 71 78 Q66 84 60 84 Q54 84 49 78Z" fill="#7b241c" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M51 79 Q60 83 69 79" stroke="#fff" stroke-width="2"/>
+      <path d="M50 92 Q60 97 70 92" stroke="${OL}" stroke-width="1.5" fill="none" opacity=".4"/>`;
+  },
+  herold(){
+    const sk = "#f1c27d";
+    return `${portraitBG("#a9dfbf", "#e9f7ef")}
+      <path d="M8 122 Q12 92 40 85 L80 85 Q108 92 112 122Z" fill="#1e8449" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M44 86 L60 102 L76 86" fill="#f4d03f" stroke="${OL}" stroke-width="2.5"/>
+      <path d="M49 74 L49 90 Q60 96 71 90 L71 74Z" fill="${shade(sk, -18)}" stroke="${OL}" stroke-width="2.5"/>
+      <ellipse cx="34" cy="60" rx="6" ry="9" fill="${sk}" stroke="${OL}" stroke-width="2.5"/>
+      <path d="M34 54 Q35 22 60 22 Q85 22 86 54 Q88 80 76 92 Q60 102 44 92 Q33 80 34 54Z" fill="${sk}" stroke="${OL}" stroke-width="3"/>
+      <path d="M30 46 Q30 12 62 12 Q92 14 92 44 Q78 34 60 36 Q42 36 30 46Z" fill="#27ae60" stroke="${OL}" stroke-width="2.5"/><path d="M30 46 Q60 30 92 44" stroke="#f4d03f" stroke-width="4" fill="none"/>
+      <path d="M86 20 Q100 2 112 6 Q100 12 92 26Z" fill="#e74c3c" stroke="${OL}" stroke-width="2"/>
+      <path d="M41 50 Q47 44 54 48 M66 48 Q73 44 79 50" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="48" cy="57" rx="4.6" ry="5.6" fill="#fff" stroke="${OL}" stroke-width="2"/><ellipse cx="71" cy="57" rx="4.6" ry="5.6" fill="#fff" stroke="${OL}" stroke-width="2"/>
+      <circle cx="49" cy="57" r="2.6" fill="#2b1a0f"/><circle cx="72" cy="57" r="2.6" fill="#2b1a0f"/>
+      <path d="M60 58 Q57 66 59 69 Q62 71 65 68" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="60" cy="82" rx="8" ry="7" fill="#5a1010" stroke="${OL}" stroke-width="2.5"/><path d="M55 79 h10" stroke="#fff" stroke-width="2"/>
+      <path d="M66 82 L100 70 L100 100 Z" fill="url(#ptgd)" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="100" cy="85" rx="6" ry="16" fill="#f4c430" stroke="${OL}" stroke-width="2.5"/><ellipse cx="100" cy="85" rx="3" ry="10" fill="#b8860b"/>
+      <path d="M70 80 L96 72" stroke="#fff" stroke-width="2" opacity=".7"/>
+      <path d="M108 66 l8 -6 M110 85 h9 M108 104 l8 6" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`;
+  },
+  asinus(){
+    const g = "#a6acaf", gD = "#7f8c8d", m = "#e5e8e8";
+    return `${portraitBG("#d5dbdb", "#f4f6f6")}
+      <path d="M12 122 Q16 96 40 90 L80 90 Q104 96 108 122Z" fill="#8e5a2b" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M40 90 Q60 104 80 90" stroke="#f4d03f" stroke-width="3" fill="none"/>
+      <path d="M36 40 Q20 2 30 -6 Q46 6 48 36Z" fill="${g}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M36 34 Q28 10 32 2 Q42 12 44 32Z" fill="#f5b7b1"/>
+      <path d="M84 40 Q100 2 90 -6 Q74 6 72 36Z" fill="${g}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M84 34 Q92 10 88 2 Q78 12 76 32Z" fill="#f5b7b1"/>
+      <path d="M32 50 Q34 22 60 22 Q86 22 88 50 Q90 70 84 80 L36 80 Q30 70 32 50Z" fill="${g}" stroke="${OL}" stroke-width="3"/>
+      <path d="M50 22 Q56 10 60 18 Q64 8 70 20 Q62 28 50 22Z" fill="#4d5656" stroke="${OL}" stroke-width="2"/>
+      <path d="M34 54 Q34 74 42 80 Q38 64 40 50Z" fill="#000" opacity=".1"/>
+      <path d="M34 76 Q32 104 60 106 Q88 104 86 76 Q78 66 60 66 Q42 66 34 76Z" fill="${m}" stroke="${OL}" stroke-width="3"/>
+      <ellipse cx="50" cy="84" rx="4" ry="5" fill="${gD}"/><ellipse cx="70" cy="84" rx="4" ry="5" fill="${gD}"/>
+      <path d="M48 96 Q60 104 72 96" stroke="${OL}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="47" cy="52" r="10" fill="#fff" fill-opacity=".5" stroke="${OL}" stroke-width="3"/><circle cx="73" cy="52" r="10" fill="#fff" fill-opacity=".5" stroke="${OL}" stroke-width="3"/><path d="M57 52 h6" stroke="${OL}" stroke-width="3"/>
+      <circle cx="48" cy="53" r="3.6" fill="${OL}"/><circle cx="74" cy="53" r="3.6" fill="${OL}"/><circle cx="49.4" cy="51.6" r="1.2" fill="#fff"/><circle cx="75.4" cy="51.6" r="1.2" fill="#fff"/>
+      <path d="M40 38 Q46 34 52 38 M68 38 Q74 34 80 38" stroke="${OL}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M90 104 l16 -24 l8 6 l-16 24z" fill="#fbf1d6" stroke="${OL}" stroke-width="2"/><path d="M96 98 l10 -14 M99 102 l10 -14" stroke="#8e5a2b" stroke-width="1.5"/>`;
+  },
+};
 function portraitSVG(key){
   if(key === "pulla") return pullaSVG({helm:S && S.gear && S.gear.pulla === "helm"});
-  if(key === "asinus") return `<svg viewBox="0 0 120 120"><ellipse cx="62" cy="70" rx="34" ry="38" fill="#a6acaf" stroke="#626567" stroke-width="3"/><path d="M40 40 L30 4 L50 32Z M74 34 L84 0 L90 36Z" fill="#a6acaf" stroke="#626567" stroke-width="3"/><ellipse cx="66" cy="96" rx="22" ry="14" fill="#d5d8dc" stroke="#626567" stroke-width="2"/><circle cx="58" cy="94" r="3" fill="#17202a"/><circle cx="74" cy="94" r="3" fill="#17202a"/><circle cx="50" cy="60" r="5" fill="#17202a"/><circle cx="78" cy="60" r="5" fill="#17202a"/><circle cx="50" cy="60" r="10" fill="none" stroke="#17202a" stroke-width="2"/><circle cx="78" cy="60" r="10" fill="none" stroke="#17202a" stroke-width="2"/><path d="M60 60 h8" stroke="#17202a" stroke-width="2"/></svg>`;
-  if(key === "rufus") return `<svg viewBox="0 0 120 120"><circle cx="60" cy="62" r="40" fill="#e0ac69" stroke="#a0522d" stroke-width="3"/><path d="M22 56 Q30 18 60 18 Q92 18 98 56 Q80 36 60 36 Q40 36 22 56Z" fill="#bdc3c7"/><path d="M30 80 Q60 120 92 80 Q84 104 60 106 Q36 104 30 80Z" fill="#bdc3c7"/><circle cx="46" cy="60" r="4" fill="#17202a"/><circle cx="76" cy="60" r="4" fill="#17202a"/><path d="M36 48 l18 4 M86 48 l-18 4" stroke="#7b7d7d" stroke-width="4" stroke-linecap="round"/><path d="M50 86 q10 6 20 0" stroke="#7b241c" stroke-width="3" fill="none"/></svg>`;
-  if(key === "herold") return `<svg viewBox="0 0 120 120"><circle cx="60" cy="64" r="38" fill="#f1c27d" stroke="#a0522d" stroke-width="3"/><path d="M22 54 Q60 0 98 54 Q60 34 22 54Z" fill="#27ae60"/><circle cx="48" cy="62" r="4" fill="#17202a"/><circle cx="74" cy="62" r="4" fill="#17202a"/><ellipse cx="62" cy="86" rx="10" ry="8" fill="#7b241c"/><path d="M84 84 l30 -14 v34z" fill="#f4d03f" stroke="#9a7d0a" stroke-width="3"/></svg>`;
-  if(key === "titus") return `<svg viewBox="0 0 120 120"><circle cx="60" cy="64" r="38" fill="#e8b98a" stroke="#a0522d" stroke-width="3"/><path d="M20 50 Q30 26 60 26 Q90 26 100 50" stroke="#27ae60" stroke-width="10" fill="none"/><path d="M26 44 l-8 -8 M36 34 l-6 -10 M50 28 l-2 -12 M70 28 l2 -12 M84 34 l6 -10 M94 44 l8 -8" stroke="#27ae60" stroke-width="7" stroke-linecap="round"/><circle cx="46" cy="64" r="4" fill="#17202a"/><circle cx="74" cy="64" r="4" fill="#17202a"/><path d="M48 88 q12 8 24 0" stroke="#7b241c" stroke-width="3" fill="none"/><path d="M24 98 Q60 124 96 98 L100 120 H20Z" fill="#7d3c98"/></svg>`;
+  if(PORTRAITS[key]) return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="ptgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#f4c430"/><stop offset="1" stop-color="#8a6500"/></linearGradient><clipPath id="pc-${key}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#pc-${key})">${PORTRAITS[key]()}</g></svg>`;
   return `<svg viewBox="50 -5 130 130" class="psvg">${fighterSVG(key).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</svg>`;
 }
 
