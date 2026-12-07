@@ -182,9 +182,9 @@ function ask(q, mode){
   tab.onclick = () => { sfx("click"); q.helped = true; modal(`<h2>Tabula</h2>${(TABULA[q.sk] || TABULA.ao)()}`, [["Zurück in den Kampf", "gold"]]); };
   act.append(tip, tab);
   if(!F.training){
-    const pot = el("button", "abtn", `<span class="ic">🧪</span>Heiltrank (${S.potions})`);
+    const pot = el("button", "abtn", `<span class="ic">${ico("potion")}</span>Heiltrank (${S.potions})`);
     pot.disabled = !S.potions || F.paulHP >= F.paulMax;
-    pot.onclick = () => { if(!S.potions) return; S.potions--; save(); const h = Math.min(40, F.paulMax - F.paulHP); F.paulHP += h; spark("paul", h, true); sfx("heal"); updateBars(); pot.innerHTML = `<span class="ic">🧪</span>Heiltrank (${S.potions})`; pot.disabled = !S.potions || F.paulHP >= F.paulMax; };
+    pot.onclick = () => { if(!S.potions) return; S.potions--; save(); const h = Math.min(40, F.paulMax - F.paulHP); F.paulHP += h; spark("paul", h, true); sfx("heal"); updateBars(); pot.innerHTML = `<span class="ic">${ico("potion")}</span>Heiltrank (${S.potions})`; pot.disabled = !S.potions || F.paulHP >= F.paulMax; };
     act.append(pot);
     if(mode === "attack" && F.meter >= 3 && F.phase === 1){
       const sup = el("button", "abtn super", `⚡ Kampfruf!`);

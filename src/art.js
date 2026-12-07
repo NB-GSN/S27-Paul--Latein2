@@ -613,3 +613,34 @@ function shade(hex, pct){
   const f = v => Math.max(0, Math.min(255, Math.round(v + (pct / 100) * 255)));
   return "#" + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, "0")).join("");
 }
+
+/* ---------- kleine Symbole (statt Emojis, die ältere iPads nicht kennen) ---------- */
+const ICONS = {
+  coin:() => `<defs><radialGradient id="icn-c" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d5dbe0"/><stop offset="1" stop-color="#7f8c8d"/></radialGradient></defs>
+    <circle cx="24" cy="24" r="20" fill="url(#icn-c)" stroke="${OL}" stroke-width="3"/><circle cx="24" cy="24" r="15.5" fill="none" stroke="#7f8c8d" stroke-width="1.6" stroke-dasharray="2 2.2"/>
+    <path d="M20 33 Q16 30 17 25 Q17 18 23 15 Q29 14 31 19 L33 22 L30.5 23 Q31 27 28 28 L28 31 Q24 34 20 33Z" fill="#aab7b8" stroke="#5d6d7e" stroke-width="1.6"/>
+    <path d="M19 19 q2 -3 5 -4 M18 23 q1 -3 3 -4 M24 15 q3 0 5 2" stroke="#27ae60" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <circle cx="27" cy="21" r="1" fill="${OL}"/><path d="M13 14 Q18 8 26 8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9"/>`,
+  donkey:() => `<path d="M14 18 Q8 4 12 2 Q18 6 19 16Z M34 18 Q40 4 36 2 Q30 6 29 16Z" fill="#a6acaf" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 15 Q11 7 13 5 Q16 9 17 14Z M34 15 Q37 7 35 5 Q32 9 31 14Z" fill="#f5b7b1"/>
+    <path d="M12 24 Q12 12 24 12 Q36 12 36 24 Q37 31 34 35 L14 35 Q11 31 12 24Z" fill="#a6acaf" stroke="${OL}" stroke-width="2.5"/>
+    <path d="M13 33 Q12 46 24 46 Q36 46 35 33 Q31 29 24 29 Q17 29 13 33Z" fill="#e5e8e8" stroke="${OL}" stroke-width="2.5"/>
+    <ellipse cx="19.5" cy="37" rx="1.8" ry="2.4" fill="#7f8c8d"/><ellipse cx="28.5" cy="37" rx="1.8" ry="2.4" fill="#7f8c8d"/><path d="M19 42 Q24 45 29 42" stroke="${OL}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="18.5" cy="23" r="2.3" fill="${OL}"/><circle cx="29.5" cy="23" r="2.3" fill="${OL}"/><circle cx="19.3" cy="22.2" r=".8" fill="#fff"/><circle cx="30.3" cy="22.2" r=".8" fill="#fff"/>
+    <path d="M21 12 Q23 6 25 10 Q27 5 29 12" fill="#4d5656" stroke="${OL}" stroke-width="1.5"/>`,
+  shop:() => `<rect x="8" y="20" width="32" height="24" fill="#d9a066" stroke="${OL}" stroke-width="2.5"/><path d="M4 20 L8 8 H40 L44 20Z" fill="#c0392b" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M12 8 L10 20 M20 8 L19 20 M28 8 L29 20 M36 8 L38 20" stroke="#fdfefe" stroke-width="3.5"/><path d="M4 20 q4 5 8 0 q4 5 8 0 q4 5 8 0 q4 5 8 0 q4 5 8 0" fill="#c0392b" stroke="${OL}" stroke-width="2"/>
+    <path d="M17 44 q-6 -4 -5 -10 q1 -4 5 -5 q4 1 5 5 q1 6 -5 10z" fill="#c0703a" stroke="${OL}" stroke-width="2"/><circle cx="31" cy="38" r="5.5" fill="#f4c430" stroke="${OL}" stroke-width="2"/><rect x="26" y="28" width="10" height="4" rx="1" fill="#8e5a2b" stroke="${OL}" stroke-width="1.5"/>`,
+  scroll:() => `<path d="M12 8 H36 V40 H12Z" fill="#fbf1d6" stroke="${OL}" stroke-width="2.5"/><path d="M16 15 H32 M16 20 H30 M16 25 H32 M16 30 H27" stroke="#b9975b" stroke-width="2" stroke-linecap="round"/>
+    <rect x="8" y="4" width="32" height="7" rx="3.5" fill="#8e5a2b" stroke="${OL}" stroke-width="2.5"/><rect x="8" y="38" width="32" height="7" rx="3.5" fill="#8e5a2b" stroke="${OL}" stroke-width="2.5"/>
+    <circle cx="8" cy="7.5" r="3" fill="#f4c430" stroke="${OL}" stroke-width="1.5"/><circle cx="40" cy="7.5" r="3" fill="#f4c430" stroke="${OL}" stroke-width="1.5"/><circle cx="8" cy="41.5" r="3" fill="#f4c430" stroke="${OL}" stroke-width="1.5"/><circle cx="40" cy="41.5" r="3" fill="#f4c430" stroke="${OL}" stroke-width="1.5"/>`,
+  tablet:() => `<rect x="6" y="8" width="30" height="34" rx="3" fill="#8e5a2b" stroke="${OL}" stroke-width="2.5"/><rect x="10" y="12" width="22" height="26" rx="1.5" fill="#d4ac0d" stroke="#7a5a00" stroke-width="1.5"/>
+    <path d="M13 18 h14 M13 23 h11 M13 28 h15 M13 33 h8" stroke="#7a5a00" stroke-width="2" stroke-linecap="round"/><path d="M42 6 L30 36 L28 42 L32 37 L44 8Z" fill="#d5dbe0" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`,
+  plan:() => `<path d="M5 12 L17 7 L31 12 L43 7 V37 L31 42 L17 37 L5 42Z" fill="#ecd9a8" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 7 V37 M31 12 V42" stroke="#b9975b" stroke-width="1.5"/>
+    <path d="M10 34 Q16 26 22 28 Q30 30 30 22 Q31 15 38 14" stroke="#c0392b" stroke-width="2.5" fill="none" stroke-dasharray="3 3" stroke-linecap="round"/><circle cx="10" cy="34" r="2.6" fill="#c0392b" stroke="${OL}" stroke-width="1.2"/>
+    <path d="M38 9 l1.8 4.2 4.4 .4 -3.4 2.9 1 4.4 -3.8 -2.4 -3.8 2.4 1 -4.4 -3.4 -2.9 4.4 -.4z" fill="#f4c430" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/>`,
+  parents:() => `<circle cx="17" cy="15" r="7" fill="#f1c27d" stroke="${OL}" stroke-width="2.5"/><path d="M5 42 Q5 26 17 25 Q29 26 29 42Z" fill="#2e86c1" stroke="${OL}" stroke-width="2.5"/>
+    <circle cx="33" cy="21" r="6" fill="#e0ac69" stroke="${OL}" stroke-width="2.5"/><path d="M23 44 Q23 30 33 29 Q43 30 43 44Z" fill="#c0392b" stroke="${OL}" stroke-width="2.5"/><path d="M11 12 Q17 5 23 12" stroke="#6b4226" stroke-width="3" fill="none"/>`,
+  potion:() => `<path d="M19 6 H29 V16 Q38 20 38 30 Q38 43 24 43 Q10 43 10 30 Q10 20 19 16Z" fill="#fdfefe" fill-opacity=".5" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M12 28 Q24 24 36 28 Q36 41 24 41 Q12 41 12 28Z" fill="#e74c3c"/><rect x="17" y="2" width="14" height="6" rx="2" fill="#8e5a2b" stroke="${OL}" stroke-width="2"/><path d="M15 22 Q16 18 20 17" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+};
+function ico(name, cls = ""){ return `<svg viewBox="0 0 48 48" class="ico ${cls}" aria-hidden="true">${ICONS[name]()}</svg>`; }

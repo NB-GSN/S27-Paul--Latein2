@@ -95,7 +95,7 @@ function mapScreen(){
   const s = screen("map");
   const next = unlockedUpTo();
   const top = el("div", "topbar");
-  top.append(el("span", "chip", `🪙 ${S.denare} Denare`), el("span", "chip", `🧪 ${S.potions}`), el("span", "sp"), el("span", "chip", S.mode === "tiro" ? "🗡️ Tiro" : "⚔️ Gladiator"));
+  top.append(el("span", "chip", `${ico("coin")} ${S.denare} Denare`), el("span", "chip", `${ico("potion")} ${S.potions}`), el("span", "sp"), el("span", "chip", S.mode === "tiro" ? "🗡️ Tiro" : "⚔️ Gladiator"));
   const snd = el("button", "chip", S.sound ? "🔊" : "🔇"); snd.onclick = () => { S.sound = !S.sound; save(); snd.textContent = S.sound ? "🔊" : "🔇"; };
   top.append(snd);
   s.append(top);
@@ -134,12 +134,12 @@ function mapScreen(){
   const g = el("div", "menu-grid"); s.append(g);
   const mb = (ic, tx, fn, hot) => { const b = el("button", "mbtn" + (hot ? " hot" : ""), `<span class="ic">${ic}</span><span class="tx">${tx}</span>`); b.onclick = () => { sfx("click"); fn(); }; return b; };
   const trainedToday = S.trainDays.includes(today());
-  g.append(mb("🫏", "Übungsplatz", trainingMenu, !trainedToday && next > 0),
-           mb("🏪", "Taberna", shopScreen),
-           mb("📜", "Liber", liberScreen),
-           mb("📝", "Generalprobe", examStart, S.bossWon && !S.exam),
-           mb("🧭", "Fahrplan", planScreen),
-           mb("👪", "Eltern", () => parentScreen("over")));
+  g.append(mb(ico("donkey"), "Übungsplatz", trainingMenu, !trainedToday && next > 0),
+           mb(ico("shop"), "Taberna", shopScreen),
+           mb(ico("scroll"), "Liber", liberScreen),
+           mb(ico("tablet"), "Generalprobe", examStart, S.bossWon && !S.exam),
+           mb(ico("plan"), "Fahrplan", planScreen),
+           mb(ico("parents"), "Eltern", () => parentScreen("over")));
   g.classList.add("six");
   if(S.revenge.length) s.append(el("p", "small center", `👊 ${S.revenge.length} Rache-Gegner warten auf dich (Formen, die du schon einmal falsch hattest).`));
 }
@@ -299,7 +299,7 @@ function arenaWon(a, res){
   c.innerHTML = `<h2>Victoria!</h2><p>${CAST[a.foe].name} ist besiegt!</p>
     <div class="stars-big">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
     <p>✅ ${res.correct} richtig · ❌ ${res.errors} Fehler · ❤️ ${Math.round(res.hp)} Lebenspunkte übrig</p>
-    <p style="font-size:24px">🪙 +${coins} Denare</p>
+    <p style="font-size:24px">${ico("coin")} +${coins} Denare</p>
     ${!a.boss ? `<div class="tip">Dein <b>Arena-Code</b> (falls der Spielstand verloren geht): <b style="font-size:24px;letter-spacing:3px">${a.code}</b></div>` : ""}
     <p class="small">${stars < 3 ? "Für 3 Sterne: höchstens 2 Fehler. Du kannst jede Arena wiederholen." : "Perfekt gekämpft!"}</p>`;
   sfx("coin");
@@ -347,7 +347,7 @@ function training(skills, name, revengeOnly){
     if(!S.trainDays.includes(today())) S.trainDays.push(today());
     S.denare += 5; save();
     const s = screen(); const c = el("div", "card center"); s.append(c);
-    c.innerHTML = `<h2>Training beendet!</h2><div class="stars-big">${res.correct} / 10</div><p>${name}</p><p style="font-size:22px">🪙 +5 Denare</p>
+    c.innerHTML = `<h2>Training beendet!</h2><div class="stars-big">${res.correct} / 10</div><p>${name}</p><p style="font-size:22px">${ico("coin")} +5 Denare</p>
       <div class="line" style="text-align:left"><div class="av">${portraitSVG("asinus")}</div><div class="bub"><span class="nm" style="color:#7b7d7d">Asinus</span>${res.correct >= 9 ? "I-aah! Hervorragend! Das sitzt." : res.correct >= 6 ? "Gut gemacht! Noch eine Runde und es sitzt." : "Kopf hoch! Genau dafür ist der Übungsplatz da. Schau dir die Tabula an und versuch es nochmal."}</div></div>`;
     const r = el("div", "row"); r.style.justifyContent = "center";
     r.append(btn("Nochmal", "gold", () => training(skills, name, revengeOnly)), btn("Übungsplatz", "ghost", () => trainingMenu()), btn("Karte", "ghost", () => mapScreen()));
@@ -370,7 +370,7 @@ function vocabMenu(){
       vocabRound(c2, words, right => {
         if(!S.trainDays.includes(today())) S.trainDays.push(today());
         S.denare += 3; save();
-        c2.append(el("div", "fb ok", `<b>${right} von ${words.length}</b> gewusst! 🪙 +3 Denare`));
+        c2.append(el("div", "fb ok", `<b>${right} von ${words.length}</b> gewusst! ${ico("coin")} +3 Denare`));
         const r = el("div", "row"); r.style.justifyContent = "center"; r.style.marginTop = "10px";
         r.append(btn("Nochmal", "gold", () => b.onclick()), btn("Übungsplatz", "ghost", trainingMenu)); c2.append(r);
       });
@@ -393,7 +393,7 @@ function transDrill(){
     if(i >= items.length){
       if(!S.trainDays.includes(today())) S.trainDays.push(today());
       S.denare += 4; save();
-      work.append(el("div", "fb ok", `<b>${right} von ${items.length}</b> Sätzen richtig! 🪙 +4 Denare`));
+      work.append(el("div", "fb ok", `<b>${right} von ${items.length}</b> Sätzen richtig! ${ico("coin")} +4 Denare`));
       const r = el("div", "row"); r.style.justifyContent = "center"; r.style.marginTop = "10px";
       r.append(btn("Nochmal", "gold", transDrill), btn("Übungsplatz", "ghost", trainingMenu)); work.append(r);
       return;
@@ -415,17 +415,17 @@ function shopScreen(){
   const s = screen();
   const c = el("div", "card"); s.append(c);
   c.append(el("h2", "", "🏪 Taberna"));
-  c.append(el("div", "topbar", `<span class="chip">🪙 ${S.denare} Denare</span><span class="chip">🧪 ${S.potions} Heiltränke</span>`));
+  c.append(el("div", "topbar", `<span class="chip">${ico("coin")} ${S.denare} Denare</span><span class="chip">${ico("potion")} ${S.potions} Heiltränke</span>`));
   c.append(el("div", "", `<div style="width:200px;margin:0 auto">${fighterSVG("paul", paulGear({pullaOnHelm:true, pullaHelm:S.gear.pulla === "helm"}))}</div>`));
   const g = el("div", "shop"); c.append(g);
   SHOP.forEach(it => {
     const owned = S.owned.includes(it.id), equipped = it.slot && S.gear[it.slot] === it.val;
-    const d = el("div", "item", `<div class="top"><span class="ic">${it.icon}</span>${it.name}</div><p>${it.desc}</p>`);
+    const d = el("div", "item", `<div class="top"><span class="ic">${it.id === "potion" ? ico("potion") : it.icon}</span>${it.name}</div><p>${it.desc}</p>`);
     let b;
     if(it.id === "potion"){
-      b = btn(`Kaufen · ${it.price} 🪙`, "gold small", () => { if(S.denare < it.price || S.potions >= it.stack) return toast(S.potions >= it.stack ? "Du trägst schon 3 Tränke." : "Nicht genug Denare."); S.denare -= it.price; S.potions++; save(); sfx("coin"); shopScreen(); });
+      b = btn(`Kaufen · ${it.price} ${ico("coin")}`, "gold small", () => { if(S.denare < it.price || S.potions >= it.stack) return toast(S.potions >= it.stack ? "Du trägst schon 3 Tränke." : "Nicht genug Denare."); S.denare -= it.price; S.potions++; save(); sfx("coin"); shopScreen(); });
     } else if(!owned){
-      b = btn(`Kaufen · ${it.price} 🪙`, "gold small", () => { if(S.denare < it.price) return toast("Nicht genug Denare. Kämpfe und trainiere!"); S.denare -= it.price; S.owned.push(it.id); S.gear[it.slot] = it.val; save(); sfx("coin"); shopScreen(); });
+      b = btn(`Kaufen · ${it.price} ${ico("coin")}`, "gold small", () => { if(S.denare < it.price) return toast("Nicht genug Denare. Kämpfe und trainiere!"); S.denare -= it.price; S.owned.push(it.id); S.gear[it.slot] = it.val; save(); sfx("coin"); shopScreen(); });
     } else {
       b = btn(equipped ? "Ablegen" : "Anlegen", "blue small", () => { S.gear[it.slot] = equipped ? null : it.val; save(); shopScreen(); });
     }
@@ -628,7 +628,7 @@ function exam(){
     const s5 = screen(); const c5 = el("div", "card"); s5.append(c5);
     const part = (n, v, m) => `<div class="skillbar"><span>${n}</span><span class="track"><i style="width:${Math.round(v / m * 100)}%"></i></span><span>${v}/${m}</span></div>`;
     const weak = Object.keys(SKILLS).filter(k => mastery(k) != null).sort((a, b) => mastery(a) - mastery(b)).slice(0, 3);
-    c5.innerHTML = `<h2>Auswertung der Generalprobe</h2><div class="stars-big">${pts} / ${max}</div><p class="center">${pct} % der Punkte · 🪙 +20 Denare</p>
+    c5.innerHTML = `<h2>Auswertung der Generalprobe</h2><div class="stars-big">${pts} / ${max}</div><p class="center">${pct} % der Punkte · ${ico("coin")} +20 Denare</p>
       ${part("A Vokabeln", E.a, MAX.a)}${part("B Prädikate", E.b1, MAX.b1)}${part("B Übersetzung", E.b2, MAX.b2)}${part("C Grammatik", E.c, MAX.c)}
       <h3>${pct >= 85 ? "🏆 Klausurreif! Super vorbereitet." : pct >= 65 ? "💪 Gute Basis! Mit etwas Training wird's richtig stark." : "🎯 Da geht noch was – genau dafür ist die Generalprobe da!"}</h3>
       <p>Bis zur Klausur am besten noch üben: <b>${weak.map(k => SKILLS[k].name).join(", ") || "alles gleichmäßig"}</b>. Auf dem Übungsplatz gibt es dafür den Schwächen-Mix.</p>

@@ -36,10 +36,10 @@ function openMenu(){
   const go = fn => () => { m.remove(); if(F) F.ended = true; fn(); };
   const item = (ic, tx, sub, fn) => { const b = el("button", "mitem", `<span class="ic">${ic}</span><span><b>${tx}</b><small>${sub}</small></span>`); b.onclick = () => { sfx("click"); fn(); }; list.append(b); };
   item("🗺️", "Karte", "Hauptmenü mit allen Arenen", go(mapScreen));
-  item("🧭", "Mein Fahrplan", "Wo stehe ich, was ist heute dran?", go(planScreen));
-  item("📜", "Liber", "Tabellen, Vokabeln, Fehler", go(() => liberScreen()));
-  item("🫏", "Übungsplatz", "Gezielt trainieren", go(trainingMenu));
-  item("👪", "Elternbereich", "Übersicht, Verlauf, Fazit", go(() => parentScreen("over")));
+  item(ico("plan"), "Mein Fahrplan", "Wo stehe ich, was ist heute dran?", go(planScreen));
+  item(ico("scroll"), "Liber", "Tabellen, Vokabeln, Fehler", go(() => liberScreen()));
+  item(ico("donkey"), "Übungsplatz", "Gezielt trainieren", go(trainingMenu));
+  item(ico("parents"), "Elternbereich", "Übersicht, Verlauf, Fazit", go(() => parentScreen("over")));
   item("⚙️", "Einstellungen", "Kampfstil, Ton, Klausurdatum, Spielstand", go(() => parentScreen("set")));
   const snd = el("button", "mitem", ""); const upd = () => snd.innerHTML = `<span class="ic">${S.sound ? "🔊" : "🔇"}</span><span><b>Töne ${S.sound ? "an" : "aus"}</b><small>Antippen zum Umschalten</small></span>`; upd();
   snd.onclick = () => { S.sound = !S.sound; save(); if(!S.sound) AMB.stop(); upd(); }; list.append(snd);
@@ -72,7 +72,7 @@ function planDays(){
   plan.forEach((p, i) => {
     if(i === examIdx) p.items.push({ic:"📝", t:"Generalprobe", sub:"Probeklausur, ca. 40 Minuten, ehrlich wie in der Klausur", done:!!(S.exam && S.exam.date === p.d), go:examStart, big:true});
     if(i === n - 1 && n >= 2) p.items.push({ic:"🔁", t:"Wiederholen", sub:"Fehler der Generalprobe, Liber-Tabellen, Rache-Gegner. Früh schlafen!", done:false, go:() => liberScreen("err")});
-    if(i < examIdx || n < 3) p.items.push({ic:"🫏", t:"10 Min. Übungsplatz", sub:weakTxt, done:S.trainDays.includes(p.d), go:trainingMenu});
+    if(i < examIdx || n < 3) p.items.push({ic:ico("donkey"), t:"10 Min. Übungsplatz", sub:weakTxt, done:S.trainDays.includes(p.d), go:trainingMenu});
     if(i < examIdx) p.items.push({ic:"📜", t:`Vokabeln ${lessons[i % lessons.length]}`, sub:"Vokabel-Drill auf dem Übungsplatz", done:false, go:vocabMenu});
   });
   return plan;

@@ -447,3 +447,10 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .bubble.ptip.box{top:12%;bottom:auto;left:50%;transform:translateX(-50%)}
 .bubble.ptip.box::after{display:none}
 @media (max-width:600px){.pulla-box{width:46px;bottom:17%}.bubble.ptip{font-size:14px;bottom:calc(17% + 66px);max-width:78%}}
+/* SVG-Icons statt Emojis */
+.ico{width:1.25em;height:1.25em;vertical-align:-.3em;display:inline-block;flex:0 0 auto}
+.mbtn .ic .ico{width:40px;height:40px}
+.mitem .ic .ico,.pitem .ic .ico{width:34px;height:34px}
+.abtn .ic .ico{width:26px;height:26px}
+.item .top .ic .ico{width:36px;height:36px}
+.chip .ico{width:1.4em;height:1.4em}
