@@ -20,7 +20,7 @@ const qrSvg = `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" xmlns="ht
 ${finder(0,0,'#e53935')}${finder(n-7,0,'#f4c430')}${finder(0,n-7,'#3fa9f5')}</svg>`;
 const art = fs.readFileSync(require('path').join(__dirname, '../src/art.js'), 'utf8');
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}html,body{margin:0}
+*{box-sizing:border-box}html,body{margin:0}.ex-hurt,.ex-win,.ex-ko{display:none}
 body{width:700px;height:1000px;overflow:hidden;font-family:Inter,sans-serif;color:#fdf6e3;
  background:radial-gradient(ellipse at 50% 30%,#4a1f5c 0%,#22133a 45%,#140b1f 100%);position:relative}
 .rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(244,196,48,.07) 0 6deg,transparent 6deg 14deg)}
