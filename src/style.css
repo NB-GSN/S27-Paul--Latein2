@@ -504,3 +504,6 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .sp-art{width:auto}
 .sp-art .round{width:min(42vw,240px,30vh)}
 @media (orientation:landscape) and (max-height:900px){ .sp-art > svg,.sp-art > .flip > svg{height:min(300px,32dvh)} }
+/* Gemalte Porträts */
+.pimg{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;pointer-events:none;-webkit-user-select:none;user-select:none}
+.round .pimg{background:#f3e2b8}

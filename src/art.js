@@ -385,7 +385,9 @@ const PORTRAITS = {
       <path d="M90 104 l16 -24 l8 6 l-16 24z" fill="#fbf1d6" stroke="${OL}" stroke-width="2"/><path d="M96 98 l10 -14 M99 102 l10 -14" stroke="#8e5a2b" stroke-width="1.5"/>`;
   },
 };
-function portraitSVG(key){
+function portraitSVG(key, big = false){
+  const pic = IMGURL[(big ? "p-" : "pf-") + key];
+  if(pic) return `<img class="pimg" src="${pic}" alt="" draggable="false">`;
   if(key === "pulla") return pullaSVG({helm:S && S.gear && S.gear.pulla === "helm"});
   if(PORTRAITS[key]) return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="ptgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#f4c430"/><stop offset="1" stop-color="#8a6500"/></linearGradient><clipPath id="pc-${key}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#pc-${key})">${PORTRAITS[key]()}</g></svg>`;
   return `<svg viewBox="50 -5 130 130" class="psvg">${fighterSVG(key).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</svg>`;

@@ -188,10 +188,11 @@ function scene(bgId, lines, done, opts = {}){
   const showSpeaker = who => {
     if(who === lastWho) return; lastWho = who;
     let art;
-    if(who === "paul") art = fighterSVG("paul", paulGear());
+    if(IMGURL["p-" + who]) art = `<div class="round">${portraitSVG(who, true)}</div>`;
+    else if(who === "paul") art = fighterSVG("paul", paulGear());
     else if(FIGHTERS[who]) art = `<div class="flip">${fighterSVG(who)}</div>`;
     else if(who === "pulla") art = `<div class="round pl">${pullaSVG({helm:S.gear.pulla === "helm"})}</div>`;
-    else art = `<div class="round">${portraitSVG(who)}</div>`;
+    else art = `<div class="round">${portraitSVG(who, true)}</div>`;
     spk.innerHTML = `<div class="sp-art ${FIGHTERS[who] && who !== "paul" ? "foe" : ""}">${art}</div>`;
   };
   let i = 0;

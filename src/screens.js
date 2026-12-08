@@ -21,7 +21,7 @@ function banner(bgId, left, right, h = 250){
   return b;
 }
 const foeArt = k => `<div class="flip">${fighterSVG(k)}</div>`;
-const roundArt = k => `<div class="round">${k === "pulla" ? pullaSVG({helm:S.gear.pulla === "helm"}) : portraitSVG(k)}</div>`;
+const roundArt = k => `<div class="round">${k === "pulla" && !IMGURL["p-pulla"] ? pullaSVG({helm:S.gear.pulla === "helm"}) : portraitSVG(k, true)}</div>`;
 
 /* ---------- Start ---------- */
 function startScreen(){
@@ -339,7 +339,7 @@ function availableSkills(){
 function trainingMenu(){
   const s = screen();
   const c = el("div", "card"); s.append(c);
-  c.append(banner("training", fighterSVG("paul", paulGear()), `<div style="display:flex;align-items:flex-end;gap:6px"><div class="round" style="width:120px">${portraitSVG("asinus")}</div><div style="width:120px">${palusSVG()}</div></div>`, 230));
+  c.append(banner("training", fighterSVG("paul", paulGear()), `<div style="display:flex;align-items:flex-end;gap:6px"><div class="round" style="width:120px">${portraitSVG("asinus", true)}</div><div style="width:120px">${palusSVG()}</div></div>`, 230));
   c.append(el("div", "line", `<div class="av">${portraitSVG("asinus")}</div><div class="bub"><span class="nm" style="color:#7b7d7d">Asinus</span>${S.seenTraining ? "I-aah! Schön, dass du wieder trainierst. Was üben wir heute?" : "I-aah! Ich bin Asinus, früher Lateinlehrer, heute Trainer am <b>palus</b>, dem Holzpfahl. Hier kannst du nichts verlieren. 10 Aufgaben pro Runde, am besten jeden Tag eine."}</div>`));
   S.seenTraining = true; save();
   const days = S.trainDays.length;
