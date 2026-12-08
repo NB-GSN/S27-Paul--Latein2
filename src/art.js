@@ -736,3 +736,10 @@ function badge(name, opt){
     <circle cx="32" cy="33.5" r="30" fill="rgba(0,0,0,.35)"/><circle cx="32" cy="32" r="30" fill="url(#bdgr)" stroke="${OL}" stroke-width="2"/><circle cx="32" cy="32" r="25" fill="url(#bdg-${name})" stroke="#7a5a00" stroke-width="1.5"/>
     ${inner}<path d="M13 22 A22 22 0 0 1 40 9" stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/></svg>`;
 }
+
+/* Kartennadel: Kopf des Kämpfers, auf das Gesicht zentriert (berücksichtigt große/kleine Figuren) */
+function pinSVG(key){
+  const o = FIGHTERS[key] || {}, s = o.big ? 1.08 : o.small ? .92 : 1;
+  const cx = f1(110 + 10 * s), cy = f1(270 - 202 * s), side = f1(98 * s);
+  return fighterSVG(key).replace('viewBox="-10 -40 240 320"', `viewBox="${f1(cx - side / 2)} ${f1(cy - side * .52)} ${side} ${side}"`);
+}

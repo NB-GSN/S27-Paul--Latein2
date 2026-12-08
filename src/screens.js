@@ -117,7 +117,7 @@ function mapScreen(){
     const won = S.won[a.id], locked = i > next, isNext = i === next;
     const n = el("button", "node" + (locked ? " locked" : "") + (isNext ? " next" : ""));
     n.style.left = (x / 8) + "%"; n.style.top = (y / 9) + "%";
-    n.innerHTML = `<div class="pin">${a.boss ? fighterSVG("invictus").replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"') : fighterSVG(a.foe).replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"')}</div><div class="lbl">${i + 1}.<span class="nm"> ${a.name}</span></div>${won ? `<div class="stars">${won.gold ? ico("laurel") : ""}${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
+    n.innerHTML = `<div class="pin">${pinSVG(a.boss ? "invictus" : a.foe)}</div><div class="lbl">${i + 1}.<span class="nm"> ${a.name}</span></div>${won ? `<div class="stars">${won.gold ? ico("laurel") : ""}${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
     n.onclick = () => { sfx("click"); if(locked){ toast(`🔒 Besiege erst ${CAST[ARENAS[i - 1].foe].name} in ${ARENAS[i - 1].name}!`); return; } arenaMenu(a); };
     mw.append(n);
   });

@@ -90,7 +90,7 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .mapwrap .route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
 .node .pin{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#d4a017 60%,#7a5a00);border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
-.node .pin svg{width:120%;height:120%;margin-top:14px}
+.node .pin svg{width:100%;height:100%;margin:0}
 .node.locked .pin{filter:grayscale(1) brightness(.6)}
 .node.next .pin{animation:pulse 1.1s infinite;border-color:#ffe066;box-shadow:0 0 0 6px rgba(255,224,102,.45),0 4px 10px rgba(0,0,0,.5)}
 .node .lbl{background:rgba(20,11,31,.85);border:2px solid var(--gold-d);border-radius:10px;padding:2px 8px;font-family:var(--arcade);font-style:italic;text-transform:uppercase;font-size:15px;white-space:nowrap}

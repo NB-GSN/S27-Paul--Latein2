@@ -103,7 +103,7 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .mapwrap .route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
 .node .pin{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#d4a017 60%,#7a5a00);border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
-.node .pin svg{width:120%;height:120%;margin-top:14px}
+.node .pin svg{width:100%;height:100%;margin:0}
 .node.locked .pin{filter:grayscale(1) brightness(.6)}
 .node.next .pin{animation:pulse 1.1s infinite;border-color:#ffe066;box-shadow:0 0 0 6px rgba(255,224,102,.45),0 4px 10px rgba(0,0,0,.5)}
 .node .lbl{background:rgba(20,11,31,.85);border:2px solid var(--gold-d);border-radius:10px;padding:2px 8px;font-family:var(--arcade);font-style:italic;text-transform:uppercase;font-size:15px;white-space:nowrap}
@@ -2212,6 +2212,13 @@ function badge(name, opt){
     ${inner}<path d="M13 22 A22 22 0 0 1 40 9" stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/></svg>`;
 }
 
+/* Kartennadel: Kopf des Kämpfers, auf das Gesicht zentriert (berücksichtigt große/kleine Figuren) */
+function pinSVG(key){
+  const o = FIGHTERS[key] || {}, s = o.big ? 1.08 : o.small ? .92 : 1;
+  const cx = f1(110 + 10 * s), cy = f1(270 - 202 * s), side = f1(98 * s);
+  return fighterSVG(key).replace('viewBox="-10 -40 240 320"', `viewBox="${f1(cx - side / 2)} ${f1(cy - side * .52)} ${side} ${side}"`);
+}
+
 /* ===== core.js ===== */
 /* ================================================================
    Spielstand, Töne, Bausteine für die Oberfläche
@@ -3286,7 +3293,7 @@ function mapScreen(){
     const won = S.won[a.id], locked = i > next, isNext = i === next;
     const n = el("button", "node" + (locked ? " locked" : "") + (isNext ? " next" : ""));
     n.style.left = (x / 8) + "%"; n.style.top = (y / 9) + "%";
-    n.innerHTML = `<div class="pin">${a.boss ? fighterSVG("invictus").replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"') : fighterSVG(a.foe).replace('viewBox="-10 -40 240 320"', 'viewBox="60 -10 110 110"')}</div><div class="lbl">${i + 1}.<span class="nm"> ${a.name}</span></div>${won ? `<div class="stars">${won.gold ? ico("laurel") : ""}${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
+    n.innerHTML = `<div class="pin">${pinSVG(a.boss ? "invictus" : a.foe)}</div><div class="lbl">${i + 1}.<span class="nm"> ${a.name}</span></div>${won ? `<div class="stars">${won.gold ? ico("laurel") : ""}${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div>` : ""}`;
     n.onclick = () => { sfx("click"); if(locked){ toast(`🔒 Besiege erst ${CAST[ARENAS[i - 1].foe].name} in ${ARENAS[i - 1].name}!`); return; } arenaMenu(a); };
     mw.append(n);
   });
