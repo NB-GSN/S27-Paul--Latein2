@@ -474,6 +474,6 @@ const SHOP = [
   {id:"crest_green", name:"Grüner Helmbusch", icon:"🟢", price:20, desc:"Frisch wie ein Lorbeerkranz.", slot:"crest", val:"#27ae60"},
   {id:"shield_gold", name:"Goldener Schild", icon:"🛡️", price:40, desc:"Ein Scutum mit goldenem Adler.", slot:"shield", val:"gold"},
   {id:"sword_gold", name:"Goldener Gladius", icon:"🗡️", price:45, desc:"Das Schwert eines Champions.", slot:"sword", val:"gold"},
-  {id:"pulla_helm", name:"Mini-Helm für Pulla", icon:"🐔", price:25, desc:"Pulla trägt ab jetzt einen kleinen Helm. Sehr wichtig.", slot:"pulla", val:"helm"},
+  {id:"pulla_helm", name:"Goldhelm für Pulla", icon:"🐔", price:25, desc:"Pullas Helm glänzt ab jetzt golden. Sehr wichtig.", slot:"pulla", val:"helm"},
   {id:"tunic_blue", name:"Blaue Tunika", icon:"👕", price:25, desc:"Neue Farbe für deine Tunika.", slot:"tunic", val:"#2c3e91"},
 ];

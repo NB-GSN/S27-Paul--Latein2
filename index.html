@@ -520,6 +520,9 @@ textarea{width:100%;min-height:90px;font-size:19px}
 /* Gemalte Porträts */
 .pimg{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;pointer-events:none;-webkit-user-select:none;user-select:none}
 .round .pimg{background:#f3e2b8}
+/* Holzpfahl steht still */
+.fighter.post .flip,.fighter.post.p2 .flip,.fighter.post .head{animation:none!important}
+.fighter.post.lunge.p2,.fighter.post.hit.p2{right:8%}
 </style>
 
 </head>
@@ -1028,7 +1031,7 @@ const SHOP = [
   {id:"crest_green", name:"Grüner Helmbusch", icon:"🟢", price:20, desc:"Frisch wie ein Lorbeerkranz.", slot:"crest", val:"#27ae60"},
   {id:"shield_gold", name:"Goldener Schild", icon:"🛡️", price:40, desc:"Ein Scutum mit goldenem Adler.", slot:"shield", val:"gold"},
   {id:"sword_gold", name:"Goldener Gladius", icon:"🗡️", price:45, desc:"Das Schwert eines Champions.", slot:"sword", val:"gold"},
-  {id:"pulla_helm", name:"Mini-Helm für Pulla", icon:"🐔", price:25, desc:"Pulla trägt ab jetzt einen kleinen Helm. Sehr wichtig.", slot:"pulla", val:"helm"},
+  {id:"pulla_helm", name:"Goldhelm für Pulla", icon:"🐔", price:25, desc:"Pullas Helm glänzt ab jetzt golden. Sehr wichtig.", slot:"pulla", val:"helm"},
   {id:"tunic_blue", name:"Blaue Tunika", icon:"👕", price:25, desc:"Neue Farbe für deine Tunika.", slot:"tunic", val:"#2c3e91"},
 ];
 
@@ -1523,7 +1526,16 @@ function fighterSVG(key, extra = {}){
     <linearGradient id="${id}sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(sc, -30)}"/><stop offset=".45" stop-color="${shade(sc, 14)}"/><stop offset=".6" stop-color="${sc}"/><stop offset="1" stop-color="${shade(sc, -38)}"/></linearGradient>
     <radialGradient id="${id}bo" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="${o.shieldGold ? "#ffe680" : "#d5dbe0"}"/><stop offset="1" stop-color="${o.shieldGold ? "#8a6500" : "#4d565c"}"/></radialGradient>
     <linearGradient id="${id}bl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${o.swordGold ? "#b8860b" : "#7f8a91"}"/><stop offset=".5" stop-color="${o.swordGold ? "#fff3b0" : "#ffffff"}"/><stop offset="1" stop-color="${o.swordGold ? "#d4a017" : "#aab4ba"}"/></linearGradient>
+    <filter id="${id}lit" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="b"/>
+      <feDiffuseLighting in="b" surfaceScale="5" diffuseConstant="1.05" lighting-color="#ffffff" result="d"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1.16" k2="0" k3="0" k4="0" result="lit"/>
+      <feSpecularLighting in="b" surfaceScale="5" specularConstant=".9" specularExponent="22" lighting-color="#fffbe8" result="s"><feDistantLight azimuth="225" elevation="40"/></feSpecularLighting>
+      <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+      <feComposite in="lit" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".75" k4="0"/>
+    </filter>
   </defs>`;
+  const LIT = `filter="url(#${id}lit)"`;
   const ST = `url(#${id}st)`, GD = `url(#${id}gd)`, BR = `url(#${id}br)`, BL = `url(#${id}bl)`;
   const ol = (w = 3) => `stroke="${OL}" stroke-width="${w}" stroke-linejoin="round"`;
 
@@ -1723,7 +1735,7 @@ function fighterSVG(key, extra = {}){
   const trail = `<path class="trail" d="M10 38 A113 113 0 0 1 205 123" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity="0"/>`;
   return `<svg viewBox="-10 -40 240 320" class="fsvg" aria-hidden="true">${defs}<g transform="translate(${110 - 110 * s},${270 - 270 * s}) scale(${s})">
     <ellipse cx="114" cy="264" rx="70" ry="11" fill="rgba(0,0,0,.35)"/>
-    ${back}${weapon}${legs}${skirt}${torso}${belt}${neck}${frontArm}${shield}<g class="head">${head}${pullaOn}</g>${trail}</g></svg>`;
+    <g ${LIT}>${back}</g>${weapon.replace('<g class="warm">', `<g class="warm" ${LIT}>`)}<g ${LIT}>${legs}</g><g ${LIT}>${skirt}${torso}${belt}</g>${neck}<g ${LIT}>${frontArm}</g><g ${LIT}>${shield}</g><g class="head"><g ${LIT}>${head}</g>${pullaOn}</g>${trail}</g></svg>`;
 }
 
 function palusSVG(){
@@ -1750,15 +1762,25 @@ function pullaInner(o = {}){
     <path d="M70 52 Q72 64 84 66" stroke="#fdf2d0" stroke-width="8"/>
     <path d="M68 24 Q66 8 76 10 Q78 0 86 4 Q92 -4 98 6 Q104 8 100 20 Q86 14 68 24Z" fill="#e74c3c" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M102 38 L120 44 L102 51Z" fill="#f5a623" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M103 45 h14" stroke="#c77c0e" stroke-width="1.5"/>
+    <path d="M74 64 L38 104" stroke="${OL}" stroke-width="7.5" stroke-linecap="round"/><path d="M74 64 L38 104" stroke="#7a4a22" stroke-width="4.5" stroke-linecap="round"/>${[[62, 77], [52, 88]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#f4c430"/>`).join("")}
+    <path d="M66 60 Q50 72 42 94 Q48 98 54 96 Q58 78 72 68Z" fill="#c0392b" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M58 74 Q50 84 47 94" stroke="#922b21" stroke-width="1.6" fill="none"/>
+    <path d="M62 58 Q84 72 106 58 Q108 64 104 68 Q84 80 64 66Z" fill="#e74c3c" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M68 64 Q84 72 100 64" stroke="#ff8a80" stroke-width="2" fill="none" opacity=".7"/>
+    <circle cx="70" cy="66" r="5.5" fill="#f4c430" stroke="${OL}" stroke-width="2"/><circle cx="68.5" cy="64.5" r="1.8" fill="#fff6c2"/>
     <path d="M98 54 Q104 64 98 70 Q90 66 94 56Z" fill="#e74c3c" stroke="${OL}" stroke-width="2"/>
     <ellipse cx="90" cy="37" rx="5" ry="6" fill="${OL}"/><circle cx="91.8" cy="34.8" r="2" fill="#fff"/>
     <ellipse cx="94" cy="50" rx="5" ry="3" fill="#ff8a80" opacity=".6"/>
     <path d="M70 26 Q78 20 88 22" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>
     <path d="M48 108 v12 M72 108 v12" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M48 108 v12 M72 108 v12" stroke="#f5a623" stroke-width="4" stroke-linecap="round"/>
     <path d="M40 122 h16 M64 122 h16" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M40 122 h16 M64 122 h16" stroke="#f5a623" stroke-width="4" stroke-linecap="round"/>
-    ${o.helm ? `<path d="M64 30 Q62 6 86 4 Q108 6 106 28 Q86 22 64 30Z" fill="#c9d1d6" stroke="${OL}" stroke-width="2.5"/><path d="M68 10 Q86 -16 106 12 Q86 -2 68 10Z" fill="#e74c3c" stroke="${OL}" stroke-width="2"/><path d="M70 22 Q74 12 84 10" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/>` : ""}`;
+    ${o.helm === "none" ? "" : (() => { const g = o.helm === true, m1 = g ? "#fff3b0" : "#f0c98a", m2 = g ? "#f4c430" : "#c48a3a", m3 = g ? "#a67c00" : "#7a4f1d";
+      return `<defs><linearGradient id="phg${g ? "g" : "b"}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m1}"/><stop offset=".45" stop-color="${m2}"/><stop offset="1" stop-color="${m3}"/></linearGradient></defs>
+      <path d="M70 12 Q84 -22 104 6 Q100 -6 92 -10 Q82 -8 70 12Z" fill="#e74c3c" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M74 8 Q84 -12 98 0" stroke="#a93226" stroke-width="1.6" fill="none"/>
+      <path d="M62 34 Q60 6 86 3 Q110 5 108 30 Q86 22 62 34Z" fill="url(#phg${g ? "g" : "b"})" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M62 30 Q86 20 108 27" stroke="${m3}" stroke-width="2" fill="none"/>
+      <path d="M64 32 Q62 46 70 56 L77 52 Q72 42 74 31Z" fill="url(#phg${g ? "g" : "b"})" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M70 20 Q76 10 88 8" stroke="#fff" stroke-width="2.6" fill="none" opacity=".75" stroke-linecap="round"/><circle cx="86" cy="18" r="2.2" fill="${m1}" stroke="${OL}" stroke-width="1"/>`; })()}`;
 }
-function pullaSVG(o = {}){ return `<svg viewBox="0 -6 130 136" class="pulla" aria-hidden="true">${pullaInner(o)}</svg>`; }
+function pullaSVG(o = {}){ return `<svg viewBox="0 -24 130 154" class="pulla" aria-hidden="true">${pullaInner(o)}</svg>`; }
 
 /* Porträts der Nebenfiguren im Comic-Stil */
 function portraitBG(c1, c2){ return `<circle cx="60" cy="60" r="60" fill="${c1}"/><circle cx="60" cy="48" r="46" fill="${c2}" opacity=".7"/>`; }
@@ -2380,7 +2402,7 @@ function startFight(o){
   st.append(el("div", "combo"));
   const gear = S.gear;
   const p1 = el("div", "fighter p1", `<div class="flip">${fighterSVG("paul", {crest:gear.crest || undefined, shieldGold:gear.shield === "gold", swordGold:gear.sword === "gold", tunic:gear.tunic || undefined, pullaOnHelm:false})}</div>`);
-  const p2 = el("div", "fighter p2", `<div class="flip">${fighterSVG(foe)}</div>`);
+  const p2 = el("div", "fighter p2" + (foe === "palus" ? " post" : ""), `<div class="flip">${fighterSVG(foe)}</div>`);
   st.append(p1, p2);
   if(o.bg !== "colosseum"){ const pb = el("div", "pulla-box", pullaSVG({helm:gear.pulla === "helm"})); st.append(pb); }
   const panel = el("div", "panel"); fight.append(panel);

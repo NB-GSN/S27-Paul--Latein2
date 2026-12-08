@@ -27,7 +27,7 @@ function startFight(o){
   st.append(el("div", "combo"));
   const gear = S.gear;
   const p1 = el("div", "fighter p1", `<div class="flip">${fighterSVG("paul", {crest:gear.crest || undefined, shieldGold:gear.shield === "gold", swordGold:gear.sword === "gold", tunic:gear.tunic || undefined, pullaOnHelm:false})}</div>`);
-  const p2 = el("div", "fighter p2", `<div class="flip">${fighterSVG(foe)}</div>`);
+  const p2 = el("div", "fighter p2" + (foe === "palus" ? " post" : ""), `<div class="flip">${fighterSVG(foe)}</div>`);
   st.append(p1, p2);
   if(o.bg !== "colosseum"){ const pb = el("div", "pulla-box", pullaSVG({helm:gear.pulla === "helm"})); st.append(pb); }
   const panel = el("div", "panel"); fight.append(panel);
