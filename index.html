@@ -3740,7 +3740,12 @@ function certificate(){
 function boot(){
   load();
   initActivity();
-  startScreen();
+  if(S.started){
+    // Spielstand vorhanden: direkt zur Karte statt zum Titelbildschirm
+    mapScreen();
+    const n = Object.keys(S.won).length;
+    setTimeout(() => toast(n ? `Willkommen zurück! Spielstand geladen: ${n} von ${ARENAS.length} Arenen.` : "Willkommen zurück! Spielstand geladen."), 400);
+  } else startScreen();
   document.addEventListener("pointerdown", () => ac(), {once:true});
 }
 boot();
