@@ -522,3 +522,7 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .pc-item{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;font-size:17px;line-height:1.35;cursor:pointer}
 .pc-item input{width:26px;height:26px;flex:0 0 26px;accent-color:#2ecc71;margin:0}
 .resumeline{margin:6px 0 0;opacity:.9}
+.pitem .ic{width:44px;height:44px;font-size:0}
+.item .top .ic{width:48px;height:48px;font-size:0;flex:0 0 auto}
+.hbadge{display:flex;align-items:center;gap:10px}
+.hbadge .badge{width:48px;height:48px;flex:0 0 auto}

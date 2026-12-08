@@ -70,7 +70,7 @@ function planDays(){
   for(let i = 0; i < arenaDays && ai < open.length; i++){
     for(let k = 0; k < per && ai < open.length; k++){
       const a = open[ai++], idx = arenaIndex(a.id);
-      plan[i].items.push({ic:"⚔️", t:`Arena ${idx + 1}: ${a.name}`, sub:a.boss ? "Endkampf gegen Invictus" : `gegen ${CAST[a.foe].name} · ${a.skills.map(s => SKILLS[s].short).join(", ")}`, done:!!(S.won[a.id] && S.won[a.id].date === plan[i].d), go:() => arenaMenu(a)});
+      plan[i].items.push({ic:badge("arena"), t:`Arena ${idx + 1}: ${a.name}`, sub:a.boss ? "Endkampf gegen Invictus" : `gegen ${CAST[a.foe].name} · ${a.skills.map(s => SKILLS[s].short).join(", ")}`, done:!!(S.won[a.id] && S.won[a.id].date === plan[i].d), go:() => arenaMenu(a)});
     }
   }
   const examIdx = n >= 3 ? n - 2 : n - 1;
@@ -79,14 +79,14 @@ function planDays(){
   for(let i = 0; i < examIdx && gi < noGold.length; i++){
     if(plan[i].items.length) continue;
     const a = noGold[gi++];
-    plan[i].items.push({ic:ico("laurel"), t:`Goldener Lorbeer: ${a.name}`, sub:"Arena noch einmal als Gladiator kämpfen (eintippen wie in der Klausur)", done:false, go:() => arenaMenu(a)});
+    plan[i].items.push({ic:badge("lorbeer"), t:`Goldener Lorbeer: ${a.name}`, sub:"Arena noch einmal als Gladiator kämpfen (eintippen wie in der Klausur)", done:false, go:() => arenaMenu(a)});
   }
   plan.forEach((p, i) => {
-    if(i === examIdx) p.items.push({ic:"📝", t:"Generalprobe", sub:"Probeklausur, ca. 40 Minuten, ehrlich wie in der Klausur", done:!!(S.exam && S.exam.date === p.d), go:examStart, big:true});
-    if(i === n - 1 && n >= 2) p.items.push({ic:"🔁", t:"Wiederholen", sub:"Fehler der Generalprobe, Liber-Tabellen, Rache-Gegner. Früh schlafen!", done:false, go:() => liberScreen("err")});
-    if(i < examIdx || n < 3) p.items.push({ic:ico("donkey"), t:"10 Min. Übungsplatz", sub:weakTxt, done:S.trainDays.includes(p.d), go:trainingMenu});
-    if(i < examIdx && i % 2 === 1){ const pt = PAPER[((i - 1) / 2) % PAPER.length]; p.items.push({ic:"📄", t:`Auf Papier übersetzen: „${pt.title}“`, sub:"ganzer Text auf Papier, dann Selbstcheck", done:(S.paperHist || []).some(h => h.date === p.d), go:() => paperRun(pt)}); }
-    if(i < examIdx) p.items.push({ic:"📜", t:`Vokabeln ${lessons[i % lessons.length]}`, sub:"Vokabel-Drill auf dem Übungsplatz", done:false, go:vocabMenu});
+    if(i === examIdx) p.items.push({ic:badge("probe"), t:"Generalprobe", sub:"Probeklausur, ca. 40 Minuten, ehrlich wie in der Klausur", done:!!(S.exam && S.exam.date === p.d), go:examStart, big:true});
+    if(i === n - 1 && n >= 2) p.items.push({ic:badge("wdh"), t:"Wiederholen", sub:"Fehler der Generalprobe, Liber-Tabellen, Rache-Gegner. Früh schlafen!", done:false, go:() => liberScreen("err")});
+    if(i < examIdx || n < 3) p.items.push({ic:badge("uebung"), t:"10 Min. Übungsplatz", sub:weakTxt, done:S.trainDays.includes(p.d), go:trainingMenu});
+    if(i < examIdx && i % 2 === 1){ const pt = PAPER[((i - 1) / 2) % PAPER.length]; p.items.push({ic:badge("papier"), t:`Auf Papier übersetzen: „${pt.title}“`, sub:"ganzer Text auf Papier, dann Selbstcheck", done:(S.paperHist || []).some(h => h.date === p.d), go:() => paperRun(pt)}); }
+    if(i < examIdx) p.items.push({ic:badge("vokabel"), t:`Vokabeln ${lessons[i % lessons.length]}`, sub:"Vokabel-Drill auf dem Übungsplatz", done:false, go:vocabMenu});
   });
   return plan;
 }
@@ -116,7 +116,7 @@ function planScreen(){
     const box = el("div", "pday" + (isToday ? " today" : ""));
     box.append(el("div", "pd", `${isToday ? "Heute · " : ""}${fmtDay(p.d)}`));
     p.items.forEach(it => {
-      const r = el("button", "pitem" + (it.done ? " done" : "") + (it.big ? " big" : ""), `<span class="ic">${it.done ? "✅" : it.ic}</span><span><b>${it.t}</b><small>${it.sub}</small></span>`);
+      const r = el("button", "pitem" + (it.done ? " done" : "") + (it.big ? " big" : ""), `<span class="ic">${it.done ? badge("done") : it.ic}</span><span><b>${it.t}</b><small>${it.sub}</small></span>`);
       if(isToday && !it.done) r.onclick = () => { sfx("click"); it.go(); }; else r.disabled = !isToday;
       box.append(r);
     });

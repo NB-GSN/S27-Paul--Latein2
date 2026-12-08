@@ -372,15 +372,21 @@ function trainingMenu(){
   const weakest = skills.slice().sort((x, y) => weakness(y) - weakness(x)).slice(0, 3);
   const g = el("div", "menu-grid"); c.append(g);
   const mb = (ic, tx, fn, hot) => { const b = el("button", "mbtn" + (hot ? " hot" : ""), `<span class="ic">${ic}</span><span class="tx">${tx}</span>`); b.onclick = () => { sfx("click"); fn(); }; return b; };
-  g.append(mb("🎯", "Schwächen-Mix", () => training(weakest, "Schwächen-Mix"), true));
-  if(S.revenge.length) g.append(mb("👊", `Rache-Gegner (${S.revenge.length})`, () => training(uniq(S.revenge.map(r => r.sk)), "Rache-Gegner", true), true));
-  g.append(mb("📜", "Vokabel-Drill", vocabMenu), mb("✍️", "Übersetzen", transDrill), mb("📄", "Auf Papier übersetzen", paperMenu, !(S.paperHist || []).some(h => h.date === today())));
+  g.append(mb(badge("mix"), "Schwächen-Mix", () => training(weakest, "Schwächen-Mix"), true));
+  if(S.revenge.length) g.append(mb(badge("rache"), `Rache-Gegner (${S.revenge.length})`, () => training(uniq(S.revenge.map(r => r.sk)), "Rache-Gegner", true), true));
+  g.append(mb(badge("vokabel"), "Vokabel-Drill", vocabMenu), mb(badge("trans"), "Übersetzen", transDrill), mb(badge("papier"), "Auf Papier übersetzen", paperMenu, !(S.paperHist || []).some(h => h.date === today())));
   c.append(el("h3", "", "Oder ein Bereich gezielt:"));
   const g2 = el("div", "menu-grid"); c.append(g2);
-  skills.forEach(k => {
-    const m = mastery(k);
-    g2.append(mb(SKILLS[k].icon, `${SKILLS[k].short}${m != null ? `<br><small>${Math.round(m * 100)} %</small>` : ""}`, () => training([k], SKILLS[k].name)));
-  });
+  const allSk = [];
+  ARENAS.forEach(a => a.skills.concat(a.review).forEach(k => { if(!allSk.includes(k)) allSk.push(k); }));
+  const skBtn = (k, grid) => { const m = mastery(k);
+    grid.append(mb(badge(k), `${SKILLS[k].short}${m != null ? `<br><small>${Math.round(m * 100)} %</small>` : ""}`, () => training([k], SKILLS[k].name))); };
+  skills.forEach(k => skBtn(k, g2));
+  const later2 = allSk.filter(k => !skills.includes(k));
+  if(later2.length){
+    c.append(el("h3", "", "Schon vorüben (kommt in späteren Arenen):"));
+    const g3 = el("div", "menu-grid"); c.append(g3); later2.forEach(k => skBtn(k, g3));
+  }
   const r = el("div", "row"); r.style.justifyContent = "center"; r.style.marginTop = "12px"; r.append(btn("◀ Karte", "ghost", () => mapScreen())); c.append(r);
 }
 function training(skills, name, revengeOnly){
@@ -397,11 +403,11 @@ function training(skills, name, revengeOnly){
 }
 function vocabMenu(){
   const s = screen(); const c = el("div", "card"); s.append(c);
-  c.append(el("h2", "", "📜 Vokabel-Drill"));
+  c.append(el("h2", "hbadge", `${badge("vokabel")} Vokabel-Drill`));
   c.append(el("p", "", "10 Vokabeln. Wörter, die du falsch hattest, kommen öfter dran."));
   const g = el("div", "menu-grid"); c.append(g);
   [[1, "Lektion 1"], [2, "Lektion 2"], [3, "Lektion 3"], [4, "Lesetext I"], [0, "Alle"]].forEach(([l, n]) => {
-    const b = el("button", "mbtn", `<span class="ic">${l || "★"}</span><span class="tx">${n}</span>`);
+    const b = el("button", "mbtn", `<span class="ic">${badge("lek", ["", "L1", "L2", "L3", "LT I"][l] || "ALLE")}</span><span class="tx">${n}</span>`);
     b.onclick = () => {
       const pool = l ? VOC.filter(v => v.l === l) : VOC;
       const w = v => 1 + (S.vocabBad[v.la] || 0) * 3;
@@ -423,13 +429,13 @@ function vocabMenu(){
 /* ---------- Übersetzungswerkstatt: auf Papier übersetzen, dann mit Muster und Checkliste selbst prüfen ---------- */
 function paperMenu(){
   const s = screen(); const c = el("div", "card"); s.append(c);
-  c.append(el("h2", "", "📄 Auf Papier übersetzen"));
+  c.append(el("h2", "hbadge", `${badge("papier")} Auf Papier übersetzen`));
   c.append(el("p", "", "Wie in der Klausur: Du übersetzt einen ganzen Text <b>auf Papier</b>. Danach zeigt dir das Spiel die Musterübersetzung und eine Checkliste mit den typischen Stolperstellen. Du hakst ehrlich ab, was du richtig hattest."));
   c.append(el("p", "small", "Leg dir Papier und Stift bereit. Pro Text etwa 10–15 Minuten."));
   const list = el("div", "menu-list"); c.append(list);
   PAPER.forEach(t => {
     const h = (S.paperHist || []).filter(x => x.id === t.id), best = h.length ? Math.max(...h.map(x => Math.round(x.pts / x.max * 100))) : null;
-    const b = el("button", "mitem", `<span class="ic" style="font-size:30px">📜</span><span><b>${t.title}</b><small>${t.lesson} · ${t.sents.length} Sätze${best != null ? ` · bisher bestes Ergebnis ${best} %` : ""}</small></span>`);
+    const b = el("button", "mitem", `<span class="ic">${badge("papier")}</span><span><b>${t.title}</b><small>${t.lesson} · ${t.sents.length} Sätze${best != null ? ` · bisher bestes Ergebnis ${best} %` : ""}</small></span>`);
     b.onclick = () => { sfx("click"); paperRun(t); }; list.append(b);
   });
   const r = el("div", "row"); r.style.justifyContent = "center"; r.style.marginTop = "12px"; r.append(btn("◀ Übungsplatz", "ghost", trainingMenu)); c.append(r);
@@ -480,7 +486,7 @@ function transDrill(){
   ARENAS.slice(0, n).forEach(a => { pool = pool.concat(CRIES[a.id] || [], a.herold || []); });
   const items = shuffle(pool).slice(0, 6);
   const s = screen(); const c = el("div", "card"); s.append(c);
-  c.append(el("h2", "", "✍️ Übersetzungstraining"));
+  c.append(el("h2", "hbadge", `${badge("trans")} Übersetzungstraining`));
   let i = 0, right = 0;
   const work = el("div"); c.append(work);
   function nx(){
@@ -506,16 +512,25 @@ function transDrill(){
 }
 
 /* ---------- Taberna ---------- */
+function shopBadge(it){
+  if(it.id === "potion") return badge("potion");
+  if(it.slot === "crest") return badge("crest", it.val);
+  if(it.slot === "shield") return badge("shieldg");
+  if(it.slot === "sword") return badge("swordg");
+  if(it.slot === "pulla") return badge("pulla");
+  if(it.slot === "tunic") return badge("tunic", it.val);
+  return it.icon;
+}
 function shopScreen(){
   const s = screen();
   const c = el("div", "card"); s.append(c);
-  c.append(el("h2", "", "🏪 Taberna"));
+  c.append(el("h2", "hbadge", `${badge("taberna")} Taberna`));
   c.append(el("div", "topbar", `<span class="chip">${ico("coin")} ${S.denare} Denare</span><span class="chip">${ico("potion")} ${S.potions} Heiltränke</span>`));
   c.append(el("div", "", `<div style="width:200px;margin:0 auto">${fighterSVG("paul", paulGear({pullaOnHelm:true, pullaHelm:S.gear.pulla === "helm"}))}</div>`));
   const g = el("div", "shop"); c.append(g);
   SHOP.forEach(it => {
     const owned = S.owned.includes(it.id), equipped = it.slot && S.gear[it.slot] === it.val;
-    const d = el("div", "item", `<div class="top"><span class="ic">${it.id === "potion" ? ico("potion") : it.icon}</span>${it.name}</div><p>${it.desc}</p>`);
+    const d = el("div", "item", `<div class="top"><span class="ic">${shopBadge(it)}</span>${it.name}</div><p>${it.desc}</p>`);
     let b;
     if(it.id === "potion"){
       b = btn(`Kaufen · ${it.price} ${ico("coin")}`, "gold small", () => { if(S.denare < it.price || S.potions >= it.stack) return toast(S.potions >= it.stack ? "Du trägst schon 3 Tränke." : "Nicht genug Denare."); S.denare -= it.price; S.potions++; save(); sfx("coin"); shopScreen(); });
