@@ -129,12 +129,12 @@ function mapScreen(){
   const g = el("div", "menu-grid"); s.append(g);
   const mb = (ic, tx, fn, hot) => { const b = el("button", "mbtn" + (hot ? " hot" : ""), `<span class="ic">${ic}</span><span class="tx">${tx}</span>`); b.onclick = () => { sfx("click"); fn(); }; return b; };
   const trainedToday = S.trainDays.includes(today());
-  g.append(mb(ico("donkey"), "Übungsplatz", trainingMenu, !trainedToday && next > 0),
-           mb(ico("shop"), "Taberna", shopScreen),
-           mb(ico("scroll"), "Liber", liberScreen),
-           mb(ico("tablet"), "Generalprobe", examStart, S.bossWon && !S.exam),
-           mb(ico("plan"), "Fahrplan", planScreen),
-           mb(ico("parents"), "Eltern", () => parentScreen("over")));
+  g.append(mb(badge("uebung"), "Übungsplatz", trainingMenu, !trainedToday && next > 0),
+           mb(badge("taberna"), "Taberna", shopScreen),
+           mb(badge("liber"), "Liber", liberScreen),
+           mb(badge("probe"), "Generalprobe", examStart, S.bossWon && !S.exam),
+           mb(badge("plan"), "Fahrplan", planScreen),
+           mb(badge("eltern"), "Eltern", () => parentScreen("over")));
   g.classList.add("six");
   if(S.revenge.length) s.append(el("p", "small center", `👊 ${S.revenge.length} Rache-Gegner warten auf dich (Formen, die du schon einmal falsch hattest).`));
 }

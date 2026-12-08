@@ -510,3 +510,9 @@ textarea{width:100%;min-height:90px;font-size:19px}
 /* Holzpfahl steht still */
 .fighter.post .flip,.fighter.post.p2 .flip,.fighter.post .head{animation:none!important}
 .fighter.post.lunge.p2,.fighter.post.hit.p2{right:8%}
+/* Menü-Medaillons */
+.badge{display:block;width:100%;height:100%;overflow:visible}
+.mbtn .ic{width:68px;height:68px;font-size:0}
+.mitem .ic{width:52px;height:52px;font-size:0}
+.mbtn{min-height:122px}
+.mbtn:active .badge,.mitem:active .badge{transform:scale(.94)}

@@ -35,15 +35,15 @@ function openMenu(){
   const list = m.querySelector(".menu-list");
   const go = fn => () => { m.remove(); if(F) F.ended = true; fn(); };
   const item = (ic, tx, sub, fn) => { const b = el("button", "mitem", `<span class="ic">${ic}</span><span><b>${tx}</b><small>${sub}</small></span>`); b.onclick = () => { sfx("click"); fn(); }; list.append(b); };
-  item("🗺️", "Karte", "Hauptmenü mit allen Arenen", go(mapScreen));
-  item(ico("plan"), "Mein Fahrplan", "Wo stehe ich, was ist heute dran?", go(planScreen));
-  item(ico("scroll"), "Liber", "Tabellen, Vokabeln, Fehler", go(() => liberScreen()));
-  item(ico("donkey"), "Übungsplatz", "Gezielt trainieren", go(trainingMenu));
-  item(ico("parents"), "Elternbereich", "Übersicht, Verlauf, Fazit", go(() => parentScreen("over")));
-  item("⚙️", "Einstellungen", "Kampfstil, Ton, Klausurdatum, Spielstand", go(() => parentScreen("set")));
-  const snd = el("button", "mitem", ""); const upd = () => snd.innerHTML = `<span class="ic">${S.sound ? "🔊" : "🔇"}</span><span><b>Töne ${S.sound ? "an" : "aus"}</b><small>Antippen zum Umschalten</small></span>`; upd();
+  item(badge("karte"), "Karte", "Hauptmenü mit allen Arenen", go(mapScreen));
+  item(badge("plan"), "Mein Fahrplan", "Wo stehe ich, was ist heute dran?", go(planScreen));
+  item(badge("liber"), "Liber", "Tabellen, Vokabeln, Fehler", go(() => liberScreen()));
+  item(badge("uebung"), "Übungsplatz", "Gezielt trainieren", go(trainingMenu));
+  item(badge("eltern"), "Elternbereich", "Übersicht, Verlauf, Fazit", go(() => parentScreen("over")));
+  item(badge("set"), "Einstellungen", "Kampfstil, Ton, Klausurdatum, Spielstand", go(() => parentScreen("set")));
+  const snd = el("button", "mitem", ""); const upd = () => snd.innerHTML = `<span class="ic">${badge("ton", !S.sound)}</span><span><b>Töne ${S.sound ? "an" : "aus"}</b><small>Antippen zum Umschalten</small></span>`; upd();
   snd.onclick = () => { S.sound = !S.sound; save(); if(!S.sound) AMB.stop(); upd(); }; list.append(snd);
-  item("🏠", "Startbildschirm", "Titel und Arena-Codes", go(startScreen));
+  item(badge("start"), "Startbildschirm", "Titel und Arena-Codes", go(startScreen));
 }
 
 /* ---------- Fahrplan ---------- */

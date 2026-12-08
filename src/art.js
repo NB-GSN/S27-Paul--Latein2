@@ -683,3 +683,56 @@ const ICONS = {
       <path d="M17 42 Q24 46 31 42" stroke="#c0392b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`; },
 };
 function ico(name, cls = ""){ return `<svg viewBox="0 0 48 48" class="ico ${cls}" aria-hidden="true">${ICONS[name]()}</svg>`; }
+
+/* ---------- Menü-Medaillons (glänzend, mit Licht-Filter) ---------- */
+const BADGE_COL = {uebung:["#7dcea0","#1e8449"], taberna:["#f1948a","#922b21"], liber:["#85c1e9","#1f618d"], probe:["#c39bd3","#5b2c6f"], plan:["#76d7c4","#117864"],
+  eltern:["#f8c471","#b9770e"], karte:["#f7dc6f","#9a7d0a"], set:["#bfc9ca","#4d5656"], ton:["#f5b041","#935116"], start:["#d7bde2","#4a235a"]};
+const BADGE_ART = {
+  taberna:() => `<rect x="17" y="30" width="30" height="16" rx="2" fill="#c68642" stroke="${OL}" stroke-width="2"/><path d="M17 36 h30 M27 30 v16 M37 30 v16" stroke="#8e5a2b" stroke-width="1.4"/>
+    <path d="M14 30 L18 16 H46 L50 30Z" fill="#fdfefe" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M22 16 L20 30 M30 16 L29.5 30 M38 16 L39 30" stroke="#e74c3c" stroke-width="4.5"/>
+    <path d="M14 30 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0 q3 4 6 0" fill="#e74c3c" stroke="${OL}" stroke-width="1.6"/>
+    <path d="M23 29 q-5 -3 -4 -8 q1 -3 4 -3 q3 0 4 3 q1 5 -4 8z" fill="#d35400" stroke="${OL}" stroke-width="1.5" transform="translate(-2,14)"/>
+    <ellipse cx="40" cy="40" rx="6" ry="2.4" fill="#f4c430" stroke="${OL}" stroke-width="1.3"/><ellipse cx="40" cy="37.5" rx="6" ry="2.4" fill="#f9d64a" stroke="${OL}" stroke-width="1.3"/><ellipse cx="40" cy="35" rx="6" ry="2.4" fill="#ffe680" stroke="${OL}" stroke-width="1.3"/>`,
+  liber:() => `<path d="M32 22 Q22 16 12 19 L12 45 Q22 42 32 47 Q42 42 52 45 L52 19 Q42 16 32 22Z" fill="#7b241c" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M32 21 Q23 15 14 17 L14 42 Q23 40 32 45Z" fill="#fdf6e3" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 21 Q41 15 50 17 L50 42 Q41 40 32 45Z" fill="#f6ead0" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M17 23 q6 -1 12 1 M17 28 q6 -1 12 1 M17 33 q6 -1 12 1 M17 38 q4 -1 8 0 M35 24 q6 -2 12 -1 M35 29 q6 -2 12 -1 M35 34 q6 -2 12 -1" stroke="#a5814b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M40 18 L40 34 L43 31 L46 34 L46 17" fill="#c0392b" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/>`,
+  probe:() => `<rect x="13" y="16" width="32" height="34" rx="3" fill="#a0522d" stroke="${OL}" stroke-width="2"/><rect x="17" y="20" width="24" height="26" rx="1.5" fill="#3d2b1f" stroke="#2a1b10" stroke-width="1"/>
+    <path d="M20 26 h14 M20 31 h10 M20 36 h15" stroke="#d7b98a" stroke-width="1.6" stroke-linecap="round"/><path d="M22 41 l3 3 l7 -7" stroke="#7dcea0" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M51 12 L39 42 L38 47 L42 43 L54 14Z" fill="#d5dbe0" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="48" r="5" fill="#c0392b" stroke="${OL}" stroke-width="1.5"/><circle cx="50" cy="48" r="2.6" fill="none" stroke="#f1948a" stroke-width="1.2"/>`,
+  plan:() => `<path d="M12 20 L24 15 L40 20 L52 15 V44 L40 49 L24 44 L12 49Z" fill="#f3e2b8" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M24 15 V44 M40 20 V49" stroke="#c8a96a" stroke-width="1.4"/>
+    <path d="M16 42 Q22 34 28 36 Q36 38 36 30 Q37 24 46 22" stroke="#c0392b" stroke-width="2.2" fill="none" stroke-dasharray="3 2.6" stroke-linecap="round"/><circle cx="16" cy="42" r="2.4" fill="#c0392b" stroke="${OL}" stroke-width="1"/>
+    <path d="M46 14 l2.2 4.6 5 .6 -3.7 3.4 1 5 -4.5 -2.6 -4.5 2.6 1 -5 -3.7 -3.4 5 -.6z" fill="#f4c430" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/>`,
+  eltern:() => `<circle cx="24" cy="25" r="7.5" fill="#f1c27d" stroke="${OL}" stroke-width="2"/><path d="M17 23 Q18 15 25 16 Q31 16 31.5 23 Q28 19 24 20 Q20 20 17 23Z" fill="#6b4226" stroke="${OL}" stroke-width="1.4"/><path d="M18 28 Q24 36 30 28 Q28 34 24 34 Q20 34 18 28Z" fill="#6b4226"/>
+    <path d="M11 50 Q11 35 24 34 Q36 35 36 50Z" fill="#2e86c1" stroke="${OL}" stroke-width="2"/><path d="M18 36 Q24 44 30 36" stroke="#f4c430" stroke-width="2" fill="none"/>
+    <circle cx="41" cy="28" r="6.5" fill="#e0ac69" stroke="${OL}" stroke-width="2"/><circle cx="45" cy="21" r="4" fill="#5d3a1a" stroke="${OL}" stroke-width="1.5"/><path d="M34.5 27 Q35 20 41 20 Q47 21 47.5 27 Q44 23 41 24 Q37 24 34.5 27Z" fill="#5d3a1a" stroke="${OL}" stroke-width="1.3"/>
+    <path d="M31 51 Q31 37 41 36 Q51 37 51 51Z" fill="#c0392b" stroke="${OL}" stroke-width="2"/><path d="M41 44 c-2 -3 -6 -1 -4 2 l4 4 l4 -4 c2 -3 -2 -5 -4 -2z" fill="#fdfefe" stroke="${OL}" stroke-width="1"/>`,
+  karte:() => `<rect x="11" y="13" width="42" height="38" rx="3" fill="#5dade2" stroke="${OL}" stroke-width="2"/><path d="M14 44 q4 -2 8 0 t8 0 M38 22 q4 -2 8 0" stroke="#aed6f1" stroke-width="1.2" fill="none"/>
+    <path d="M13 13 H51 V17 Q44 16 40 19 L37 21 L37 25 L41 30 L46 35 L51 37 L50 41 L46 40 L44 43 L45 48 L41 50 L40 46 L37 41 L31 35 L26 29 L22 24 L17 22 L13 22Z" fill="#a9cf8a" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M33 50 L40 51.5 L35 55Z" fill="#a9cf8a" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="21" cy="38" rx="2.6" ry="4.5" fill="#a9cf8a" stroke="${OL}" stroke-width="1.4"/>
+    <path d="M17 16 l3 -2 l3 2 M24 16 l3 -2 l3 2 M31 16 l3 -2 l3 2" stroke="#7d6608" stroke-width="1.4" fill="none"/>
+    <path d="M29 26 c0 -4.5 7 -4.5 7 0 c0 3.4 -3.5 7 -3.5 7 c0 0 -3.5 -3.6 -3.5 -7z" fill="#c0392b" stroke="${OL}" stroke-width="1.3"/><circle cx="32.5" cy="26" r="1.3" fill="#fff"/>`,
+  set:() => { let t = ""; for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4; t += `<rect x="29" y="12" width="6" height="9" rx="1.5" fill="url(#bdgm)" stroke="${OL}" stroke-width="1.6" transform="rotate(${i * 45} 32 32)"/>`; }
+    return `<defs><linearGradient id="bdgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0b0"/><stop offset=".5" stop-color="#cd7f32"/><stop offset="1" stop-color="#6e3b10"/></linearGradient></defs>${t}
+      <circle cx="32" cy="32" r="13" fill="url(#bdgm)" stroke="${OL}" stroke-width="2"/><circle cx="32" cy="32" r="5" fill="#4d5656" stroke="${OL}" stroke-width="1.8"/><path d="M24 26 Q27 21 33 20" stroke="#fff" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/>`; },
+  ton:(off) => `<path d="M16 40 Q14 22 30 18 Q42 16 44 26" stroke="${OL}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M16 40 Q14 22 30 18 Q42 16 44 26" stroke="#e6b65c" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M40 24 L52 18 L52 40 L40 32Z" fill="#f4c430" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="41" r="3.5" fill="#b8860b" stroke="${OL}" stroke-width="1.5"/>
+    ${off ? `<path d="M14 46 L50 12" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>` : `<path d="M55 22 q4 7 0 14 M58 18 q7 11 0 22" stroke="#fdfefe" stroke-width="2.2" fill="none" stroke-linecap="round"/>`}`,
+  start:() => `<path d="M10 46 L10 26 Q32 14 54 26 L54 46Z" fill="#e5cfa6" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M10 33 Q32 23 54 33 M10 40 Q32 31 54 40" stroke="#b39463" stroke-width="1.4" fill="none"/>
+    ${[14, 21, 28, 35, 42, 49].map(x => `<path d="M${x - 2.4} ${x < 32 ? 33 - (32 - x) * .15 : 33 - (x - 32) * .15} v-3 a2.4 2.4 0 0 1 4.8 0 v3z" fill="#5d4037"/><path d="M${x - 2.4} ${(x < 32 ? 40 - (32 - x) * .12 : 40 - (x - 32) * .12) + 6} v-5 a2.4 2.4 0 0 1 4.8 0 v5z" fill="#5d4037"/>`).join("")}
+    <path d="M30 18 v-7 l7 2.5 l-7 2.5" fill="#c0392b" stroke="${OL}" stroke-width="1.2"/><path d="M8 47 H56" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>`,
+};
+function badge(name, opt){
+  const [c1, c2] = BADGE_COL[name] || ["#ddd", "#777"];
+  const pic = name === "uebung" ? IMGURL["pf-asinus"] : null;
+  const inner = pic ? `<clipPath id="bdc-${name}"><circle cx="32" cy="32" r="24.5"/></clipPath><image href="${pic}" x="7" y="7" width="50" height="50" clip-path="url(#bdc-${name})" preserveAspectRatio="xMidYMid slice"/>`
+    : `<g filter="url(#bdgl)">${(BADGE_ART[name] || BADGE_ART.start)(opt)}</g>`;
+  return `<svg viewBox="0 0 64 64" class="badge" aria-hidden="true"><defs>
+    <radialGradient id="bdg-${name}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
+    <linearGradient id="bdgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#f4c430"/><stop offset="1" stop-color="#7a5a00"/></linearGradient>
+    <filter id="bdgl" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="b"/>
+      <feSpecularLighting in="b" surfaceScale="3" specularConstant=".8" specularExponent="20" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting>
+      <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".7" k4="0"/></filter></defs>
+    <circle cx="32" cy="33.5" r="30" fill="rgba(0,0,0,.35)"/><circle cx="32" cy="32" r="30" fill="url(#bdgr)" stroke="${OL}" stroke-width="2"/><circle cx="32" cy="32" r="25" fill="url(#bdg-${name})" stroke="#7a5a00" stroke-width="1.5"/>
+    ${inner}<path d="M13 22 A22 22 0 0 1 40 9" stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/></svg>`;
+}
