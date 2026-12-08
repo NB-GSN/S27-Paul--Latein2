@@ -38,11 +38,15 @@ Die Codes schalten eine Arena frei, falls der Spielstand verloren geht (Browser 
 ## Weitere Bereiche
 
 - **Generalprobe:** Probeklausur mit Vokabelteil, Übersetzung und Grammatikteil, Auswertung in Punkten.
-- **Übungsplatz:** gezieltes Training einzelner Formen, Vokabeln nach Lektion, Übersetzungsdrill.
+- **Übungsplatz:** gezieltes Training einzelner Formen, Vokabeln nach Lektion, Übersetzungsdrill und „Auf Papier übersetzen“ (ganzer Text auf Papier, danach Musterübersetzung und Selbstcheck-Liste).
 - **Liber:** Lernbuch mit Endungstabellen (druckbar), Vokabeln, „Meine Fehler“, Fortschritt sowie Eltern & Einstellungen. Falsch gelöste Formen kommen als Revanche-Gegner zurück.
 - **Taberna:** Denare gegen Heiltränke und Ausrüstung (Helmbusch, Schild, Mini-Helm für Pulla).
 - **Zwei Modi:** *Tiro* (Auswahl-Antworten) und *Gladiator* (Formen eintippen, Übersetzung mit Wortkarten).
 - Das Spiel passt die Aufgaben an: Formen, die oft falsch sind, kommen häufiger dran.
+
+Ein angefangener Kampf wird nach jeder Runde gespeichert und lässt sich auf der Karte fortsetzen (auch nach Neuladen oder Schließen des Tabs).
+
+**Als App auf dem iPad:** In Safari Teilen → „Zum Home-Bildschirm“. Die App startet im Vollbild mit eigenem Symbol. Sie hat einen eigenen Speicher: den Spielstand vorher im Elternbereich als Sicherungscode kopieren und in der App auf dem Startbildschirm einfügen.
 
 Der Spielstand wird nur lokal im Browser gespeichert (Schlüssel `gladiator-formarum-paul-v1`). Es gibt keine Anmeldung und keine Datenübertragung.
 
@@ -60,6 +64,8 @@ src/style.css     Aussehen
 src/head.html     HTML-Gerüst
 src/build.js      baut index.html (bettet die Bilder aus img/ ein)
 img/              gemalte Hintergründe (WebP): Arenen, Titelbild, Urkunde, Pergament
+icons/            App-Symbole für den Home-Bildschirm
+manifest.webmanifest  App-Beschreibung (Name, Symbol, Vollbild)
 qr/               QR-Code-Poster (PNG) und Skript dazu
 ```
 

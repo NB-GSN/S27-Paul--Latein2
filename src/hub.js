@@ -27,10 +27,15 @@ function addMenuFab(cls){
   b.onclick = () => { sfx("click"); openMenu(); };
   APP().append(b);
 }
+function isApp(){ return navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
+function importSave(code){
+  try{ const o = JSON.parse(decodeURIComponent(escape(atob(String(code).replace(/\s+/g, ""))))); if(!o || !o.v) throw 0; S = Object.assign(fresh(), o); S.started = true; save(); toast("Spielstand geladen!"); setTimeout(mapScreen, 900); }
+  catch(e){ toast("Der Code passt nicht."); }
+}
 function inRunningFight(){ return screen.cur === "fight" && F && !F.ended; }
 function openMenu(){
   const fighting = inRunningFight(), inExam = screen.cur === "exam";
-  const warn = fighting ? `<p class="small warnline">⚠️ Wenn du jetzt wechselst, wird der laufende Kampf abgebrochen.</p>` : inExam ? `<p class="small warnline">⚠️ Die Generalprobe wird abgebrochen.</p>` : "";
+  const warn = fighting ? `<p class="small warnline">💾 Der Kampf ist gespeichert. Du kannst ihn später auf der Karte fortsetzen.</p>` : inExam ? `<p class="small warnline">⚠️ Die Generalprobe wird abgebrochen.</p>` : "";
   const m = modal(`<h2>☰ Menü</h2>${warn}<div class="menu-list"></div>`, [["Zurück zum Spiel ▶", "gold"]]);
   const list = m.querySelector(".menu-list");
   const go = fn => () => { m.remove(); if(F) F.ended = true; fn(); };
@@ -80,6 +85,7 @@ function planDays(){
     if(i === examIdx) p.items.push({ic:"📝", t:"Generalprobe", sub:"Probeklausur, ca. 40 Minuten, ehrlich wie in der Klausur", done:!!(S.exam && S.exam.date === p.d), go:examStart, big:true});
     if(i === n - 1 && n >= 2) p.items.push({ic:"🔁", t:"Wiederholen", sub:"Fehler der Generalprobe, Liber-Tabellen, Rache-Gegner. Früh schlafen!", done:false, go:() => liberScreen("err")});
     if(i < examIdx || n < 3) p.items.push({ic:ico("donkey"), t:"10 Min. Übungsplatz", sub:weakTxt, done:S.trainDays.includes(p.d), go:trainingMenu});
+    if(i < examIdx && i % 2 === 1){ const pt = PAPER[((i - 1) / 2) % PAPER.length]; p.items.push({ic:"📄", t:`Auf Papier übersetzen: „${pt.title}“`, sub:"ganzer Text auf Papier, dann Selbstcheck", done:(S.paperHist || []).some(h => h.date === p.d), go:() => paperRun(pt)}); }
     if(i < examIdx) p.items.push({ic:"📜", t:`Vokabeln ${lessons[i % lessons.length]}`, sub:"Vokabel-Drill auf dem Übungsplatz", done:false, go:vocabMenu});
   });
   return plan;
@@ -174,6 +180,9 @@ function parentScreen(tab = "over"){
     body.append(el("h3", "", "Generalproben"));
     const hist = S.examHist || (S.exam ? [{pts:S.exam.pts, max:S.exam.max, date:S.exam.date}] : []);
     body.append(el("p", "", hist.length ? hist.map(h => `${fmtDay(h.date)}: <b>${h.pts} / ${h.max}</b> (${Math.round(h.pts / h.max * 100)} %)`).join("<br>") : "Noch keine Generalprobe gemacht."));
+    body.append(el("h3", "", "Übersetzungen auf Papier (Selbstcheck)"));
+    const ph = S.paperHist || [];
+    body.append(el("p", "", ph.length ? ph.slice().reverse().map(h => `${fmtDay(h.date)}: „${h.title}“ <b>${h.pts} / ${h.max}</b> (${Math.round(h.pts / h.max * 100)} %)${h.mins ? `, ${h.mins} Min.` : ""}`).join("<br>") : "Noch keine Übersetzung auf Papier gemacht. Gerade die freie Übersetzung ist in der Klausur wichtig."));
   }
   if(tab === "err"){
     body.append(el("p", "small", "Die letzten Fehler. Jede falsche Form kommt im Spiel als Rache-Gegner zurück, bis sie zweimal richtig war."));
@@ -205,12 +214,16 @@ function parentScreen(tab = "over"){
     inp.onchange = () => { if(inp.value){ S.testDate = inp.value; save(); toast("Klausurdatum gespeichert: " + fmtDay(inp.value, true)); } };
     r4.append(inp, btn("Zurücksetzen", "ghost small", () => { delete S.testDate; save(); parentScreen("set"); }));
     body.append(r4, el("p", "small", "Countdown und Fahrplan richten sich nach diesem Datum."));
+    body.append(el("h3", "", "Als App auf dem iPad"));
+    body.append(el("p", "small", isApp() ? "✅ Das Spiel läuft gerade als App vom Home-Bildschirm." :
+      "So startet das Spiel wie eine App, im Vollbild und ohne Safari-Leisten: Die Seite in <b>Safari</b> öffnen, oben auf das <b>Teilen-Symbol</b> (Kästchen mit Pfeil) tippen, dann <b>„Zum Home-Bildschirm“</b>. Das Gladiator-Symbol erscheint dann auf dem Home-Bildschirm."));
+    if(!isApp()) body.append(el("p", "small warnline", "Wichtig: Die App hat einen eigenen Speicher. Erzeugen Sie vorher unten den Sicherungscode und fügen Sie ihn in der App auf dem Startbildschirm ein, damit Pauls Fortschritt mitkommt. Danach immer nur über das App-Symbol spielen."));
     body.append(el("h3", "", "Spielstand"));
     body.append(el("p", "small", "Der Spielstand liegt nur im Browser dieses Geräts. Zum Umziehen auf ein anderes Gerät: Sicherungscode kopieren und dort einfügen."));
     const ta = el("textarea", "savecode"); ta.rows = 3; ta.placeholder = "Sicherungscode hier einfügen …";
     const r5 = el("div", "row");
     r5.append(btn("📋 Sicherungscode erzeugen", "ghost small", () => { ta.value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); ta.select(); try{ navigator.clipboard.writeText(ta.value).then(() => toast("Code kopiert!"), () => {}); }catch(e){} }),
-      btn("📥 Code laden", "ghost small", () => { try{ const o = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim())))); if(!o || !o.v) throw 0; S = Object.assign(fresh(), o); save(); toast("Spielstand geladen!"); setTimeout(mapScreen, 900); }catch(e){ toast("Der Code passt nicht."); } }));
+      btn("📥 Code laden", "ghost small", () => importSave(ta.value)));
     body.append(ta, r5);
     const rb = btn("🗑️ Spielstand löschen", "ghost small"); confirm2(rb, "Wirklich alles löschen? Nochmal tippen", () => { localStorage.removeItem(KEY); S = fresh(); startScreen(); });
     body.append(el("div", "row", ""), rb);

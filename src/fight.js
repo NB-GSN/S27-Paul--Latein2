@@ -11,6 +11,7 @@ function startFight(o){
     usedCries:[], storm:0, log:[], start:Date.now(),
   }, o);
   F.orig = o; if(!o.training) F.paulMax += S.hpExtra || 0; F.paulHP = F.paulMax; F.foeHP = F.foeMax;
+  if(o.resumed){ RESUME_KEYS.forEach(k => { if(o.resumed[k] !== undefined) F[k] = o.resumed[k]; }); F.start = Date.now() - (o.resumed.secs || 0) * 1000; }
   const s = screen("fight"); s.style.padding = "0";
   const fight = el("div", "fight"); s.append(fight);
   const st = el("div", "stage"); fight.append(st);
@@ -43,8 +44,21 @@ function startFight(o){
     later(() => vi.remove(), 2500);
     later(() => { callout(o.boss ? "Ultima pugna!" : "Pugna!", "", 1); sfx("crowd"); }, 2600);
     later(nextTurn, 3700);
+  } else if(o.resumed){
+    callout("Weiter geht's!", "", 1);
+    later(F.phase === 3 ? finaleSentence : nextTurn, 1100);
   } else later(nextTurn, 500);
 }
+
+/* ---------- Laufenden Kampf speichern (iPad schließt Safari-Tabs gern) ---------- */
+const RESUME_KEYS = ["paulHP","foeHP","paulMax","foeMax","meter","combo","errors","correct","qn","turn","saved","phase","storm","stormDmg","sent","finDmg"];
+function saveFightState(){
+  if(!F || F.training || F.ended || !F.arenaId) return;
+  const R = {arenaId:F.arenaId, mode:arenaMode || S.mode, date:today(), secs:Math.round((Date.now() - F.start) / 1000)};
+  RESUME_KEYS.forEach(k => { if(F[k] !== undefined) R[k] = F[k]; });
+  S.resume = R; save();
+}
+function clearFightState(){ if(S.resume){ S.resume = null; save(); } }
 
 /* ---------- Anzeige ---------- */
 function updateBars(instant){
@@ -143,6 +157,7 @@ function nextTurn(){
   bubble();
   if(F.foeHP <= 0) return victory();
   if(F.paulHP <= 0) return paulDown();
+  saveFightState();
   if(F.training){
     if(F.qn >= F.total) return trainingDone();
     F.turn = F.seq ? F.seq[F.qn % F.seq.length][1] : (F.qn % 2 ? "attack" : "parry");
@@ -421,6 +436,7 @@ function startFinale(){
 function finaleSentence(){
   const s = BOSS_TEXT.sents[F.sent];
   if(!s){ return; }
+  saveFightState();
   const P = F.el.panel; P.innerHTML = "";
   const card = el("div", "qcard"); P.append(card);
   card.append(el("div", "qhead", `<span class="qtag sp">Satz ${F.sent + 1}/${BOSS_TEXT.sents.length}</span><span class="qtitle">Aufgabe 1: Tippe alle Prädikate an</span>`));
@@ -487,6 +503,7 @@ function paulDown(){
     later(nextTurn, 1800);
     return;
   }
+  if(!F.training) clearFightState();
   sfx("ko"); F.el.p1.classList.add("ko"); F.el.p2.classList.add("win");
   callout("K.O.", "", 1);
   if(F.training){
@@ -500,6 +517,7 @@ function paulDown(){
 }
 function victory(){
   if(F.ended) return; F.ended = true;
+  if(!F.training) clearFightState();
   bubble();
   F.el.panel.innerHTML = "";
   if(!F.training){ sfx("ko"); F.el.p2.classList.add("ko"); later(() => { callout("Victoria!", "", 1); sfx("win"); F.el.p1.classList.add("win"); cheer(); }, 900); }

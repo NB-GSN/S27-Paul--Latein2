@@ -26,7 +26,7 @@ const roundArt = k => `<div class="round">${k === "pulla" && !IMGURL["p-pulla"] 
 /* ---------- Start ---------- */
 function startScreen(){
   const s = screen("start");
-  s.append(el("div", "title-logo", `<span class="l1">Gladiator</span><span class="l2">der Formen</span><span class="l3">Ein Latein-Kampfspiel für Paul · Buchner LATEIN, Lektion 1–3 und Lesetext I</span>`));
+  s.append(el("div", "title-logo", `<span class="l1">Gladiator</span><span class="l2">der Formen</span><span class="l3">Ein Latein-Kampfspiel für Paul</span>`));
   s.append(el("div", "vs-art" + (IMGURL.titel ? " pic" : ""), `${IMGURL.titel ? `<img class="bgimg" src="${IMGURL.titel}" alt="">` : ""}<div class="fl">${fighterSVG("paul", paulGear({pullaOnHelm:true, pullaHelm:S.gear.pulla === "helm"}))}</div><div class="fr">${fighterSVG("invictus")}</div><div class="vs">VS</div>`));
   s.append(el("div", "countdown", "⏳ " + countdownText()));
   if(S.started){
@@ -41,6 +41,14 @@ function startScreen(){
   if(!S.started) r2.append(btn("⚔️ Abenteuer starten", "gold pulse", () => { ac(); S.started = true; save(); prolog(); }));
   else { const nb = btn("Neues Spiel", "ghost small"); confirm2(nb, "Wirklich alles löschen? Nochmal tippen", () => { localStorage.removeItem(KEY); S = fresh(); startScreen(); }); r2.append(nb); }
   c.append(r2);
+  if(!S.started && isApp()){
+    const ic = el("div", "card");
+    ic.append(el("h2", "", "Spielstand aus Safari holen"));
+    ic.append(el("p", "small", "Schon in Safari gespielt? Dort im Elternbereich unter <b>Einstellungen</b> den Sicherungscode erzeugen und hier einfügen."));
+    const ta = el("textarea", "savecode"); ta.rows = 3; ta.placeholder = "Sicherungscode hier einfügen …";
+    const ri = el("div", "row"); ri.style.justifyContent = "center"; ri.append(btn("📥 Spielstand übernehmen", "blue small", () => importSave(ta.value)));
+    ic.append(ta, ri); s.append(ic);
+  }
   const cc = el("div", "card");
   cc.append(el("h2", "", "Arena-Code"));
   cc.append(el("p", "small", "Spielstand weg? Gib den Code ein, den du nach einer gewonnenen Arena bekommen hast."));
@@ -123,9 +131,16 @@ function mapScreen(){
   });
   // Hauptknopf
   const r = el("div", "row"); r.style.justifyContent = "center"; r.style.marginTop = "12px";
-  if(next < ARENAS.length) r.append(btn(`⚔️ ${next + 1}. Arena: ${ARENAS[next].name}`, "gold pulse", () => arenaMenu(ARENAS[next])));
-  else r.append(btn("🏆 Generalprobe für die Klausur", "gold pulse", () => examStart()));
-  s.append(r);
+  const ra = resumeArena(); let rline = null;
+  if(ra){
+    const R = S.resume;
+    r.append(btn(`⚔️ Kampf gegen ${CAST[ra.foe].name} fortsetzen`, "gold pulse", resumeFight));
+    rline = el("p", "small center resumeline", `Gespeichert${R.date !== today() ? " am " + fmtDay(R.date) : ""}: Paulus ❤️ ${Math.round(R.paulHP)} · ${CAST[ra.foe].name} ❤️ ${Math.round(R.foeHP)}${ra.boss && R.phase > 1 ? " · Phase " + R.phase + " von 3" : ""}`);
+  }
+  const main = ra ? "ghost" : "gold pulse";
+  if(next < ARENAS.length){ if(!ra || ra.id !== ARENAS[next].id) r.append(btn(`⚔️ ${next + 1}. Arena: ${ARENAS[next].name}`, main, () => arenaMenu(ARENAS[next]))); }
+  else r.append(btn("🏆 Generalprobe für die Klausur", main, () => examStart()));
+  s.append(r); if(rline) s.append(rline);
   const g = el("div", "menu-grid"); s.append(g);
   const mb = (ic, tx, fn, hot) => { const b = el("button", "mbtn" + (hot ? " hot" : ""), `<span class="ic">${ic}</span><span class="tx">${tx}</span>`); b.onclick = () => { sfx("click"); fn(); }; return b; };
   const trainedToday = S.trainDays.includes(today());
@@ -153,7 +168,9 @@ function arenaMenu(a){
     ${won ? `<div class="stars-big">${"★".repeat(won.stars)}${"☆".repeat(3 - won.stars)}</div><p class="small">Schon gewonnen! Nochmal kämpfen bringt Denare und Übung.</p>` : ""}`);
   c.append(modePicker(a));
   const r = el("div", "row"); r.style.justifyContent = "center";
-  r.append(btn("⚔️ In die Arena", "gold pulse", () => { arenaMode = S.mode; arenaIntro(a); }), btn("◀ Karte", "ghost", () => mapScreen()));
+  const res = S.resume && S.resume.arenaId === a.id;
+  if(res) r.append(btn("💾 Kampf fortsetzen", "gold pulse", resumeFight));
+  r.append(btn(res ? "Neu beginnen" : "⚔️ In die Arena", res ? "ghost" : "gold pulse", () => { arenaMode = S.mode; arenaIntro(a); }), btn("◀ Karte", "ghost", () => mapScreen()));
   c.append(r);
 }
 let arenaMode = null;
@@ -293,11 +310,18 @@ function warmup(a, buff){
     c.append(r);
   });
 }
-function fightArena(a, buff){
+function fightArena(a, buff, resumed){
   startFight({bg:a.id, foe:a.foe, style:a.style, arenaId:a.id, skills:a.skills, review:a.review, boss:!!a.boss,
-    foeMax:a.hp, paulMax:100 + (buff.hpBonus || 0), meter:buff.meter || 0,
+    foeMax:a.hp, paulMax:100 + (buff.hpBonus || 0), meter:buff.meter || 0, noIntro:!!resumed, resumed,
     onEnd:res => arenaWon(a, res)});
-  if(buff.foeMalus){ F.foeHP -= buff.foeMalus; updateBars(true); }
+  if(buff.foeMalus && !resumed){ F.foeHP -= buff.foeMalus; updateBars(true); }
+  if(!resumed) saveFightState();
+}
+function resumeArena(){ return S.resume && ARENAS.find(x => x.id === S.resume.arenaId) || null; }
+function resumeFight(){
+  const R = S.resume, a = resumeArena(); if(!a) return clearFightState();
+  arenaMode = R.mode; S.mode = R.mode; save();
+  fightArena(a, {}, R);
 }
 function arenaWon(a, res){
   const stars = res.errors <= 2 ? 3 : res.errors <= 6 ? 2 : 1;
@@ -350,7 +374,7 @@ function trainingMenu(){
   const mb = (ic, tx, fn, hot) => { const b = el("button", "mbtn" + (hot ? " hot" : ""), `<span class="ic">${ic}</span><span class="tx">${tx}</span>`); b.onclick = () => { sfx("click"); fn(); }; return b; };
   g.append(mb("🎯", "Schwächen-Mix", () => training(weakest, "Schwächen-Mix"), true));
   if(S.revenge.length) g.append(mb("👊", `Rache-Gegner (${S.revenge.length})`, () => training(uniq(S.revenge.map(r => r.sk)), "Rache-Gegner", true), true));
-  g.append(mb("📜", "Vokabel-Drill", vocabMenu), mb("✍️", "Übersetzen", transDrill));
+  g.append(mb("📜", "Vokabel-Drill", vocabMenu), mb("✍️", "Übersetzen", transDrill), mb("📄", "Auf Papier übersetzen", paperMenu, !(S.paperHist || []).some(h => h.date === today())));
   c.append(el("h3", "", "Oder ein Bereich gezielt:"));
   const g2 = el("div", "menu-grid"); c.append(g2);
   skills.forEach(k => {
@@ -396,6 +420,60 @@ function vocabMenu(){
   });
   const r = el("div", "row"); r.style.marginTop = "12px"; r.append(btn("◀ Zurück", "ghost", trainingMenu)); c.append(r);
 }
+/* ---------- Übersetzungswerkstatt: auf Papier übersetzen, dann mit Muster und Checkliste selbst prüfen ---------- */
+function paperMenu(){
+  const s = screen(); const c = el("div", "card"); s.append(c);
+  c.append(el("h2", "", "📄 Auf Papier übersetzen"));
+  c.append(el("p", "", "Wie in der Klausur: Du übersetzt einen ganzen Text <b>auf Papier</b>. Danach zeigt dir das Spiel die Musterübersetzung und eine Checkliste mit den typischen Stolperstellen. Du hakst ehrlich ab, was du richtig hattest."));
+  c.append(el("p", "small", "Leg dir Papier und Stift bereit. Pro Text etwa 10–15 Minuten."));
+  const list = el("div", "menu-list"); c.append(list);
+  PAPER.forEach(t => {
+    const h = (S.paperHist || []).filter(x => x.id === t.id), best = h.length ? Math.max(...h.map(x => Math.round(x.pts / x.max * 100))) : null;
+    const b = el("button", "mitem", `<span class="ic" style="font-size:30px">📜</span><span><b>${t.title}</b><small>${t.lesson} · ${t.sents.length} Sätze${best != null ? ` · bisher bestes Ergebnis ${best} %` : ""}</small></span>`);
+    b.onclick = () => { sfx("click"); paperRun(t); }; list.append(b);
+  });
+  const r = el("div", "row"); r.style.justifyContent = "center"; r.style.marginTop = "12px"; r.append(btn("◀ Übungsplatz", "ghost", trainingMenu)); c.append(r);
+}
+function paperRun(t){
+  const s = screen("exam"); const c = el("div", "card"); s.append(c);
+  c.append(el("div", "exam-part", "Übersetzen auf Papier"), el("h3", "", `„${t.title}“`), el("p", "small", t.intro));
+  const box = el("div", "ttext"); c.append(box);
+  t.sents.forEach((st, k) => box.append(el("span", "num", String(k + 1)), document.createTextNode(st.la + " ")));
+  const gl = Object.values(t.gloss || {}); if(gl.length) c.append(el("div", "gloss", gl.join(" · ")));
+  c.append(el("p", "", "<b>Schreib jetzt deine Übersetzung auf Papier</b>, Satz für Satz mit Nummer. Tipp: Erst das Prädikat suchen, dann das Subjekt, dann den Rest."));
+  const t0 = Date.now();
+  const r = el("div", "row"); r.style.justifyContent = "center";
+  r.append(btn("Fertig, vergleichen ▶", "gold", () => check()), btn("◀ Zurück", "ghost", paperMenu)); c.append(r);
+  function check(){
+    const s2 = screen("exam"); const c2 = el("div", "card"); s2.append(c2);
+    c2.append(el("div", "exam-part", "Selbstcheck"), el("p", "", "Vergleiche jeden Satz mit deinem Papier. Hake nur ab, was bei dir <b>wirklich</b> stimmt."));
+    const boxes = [];
+    t.sents.forEach((st, k) => {
+      const card = el("div", "pcheck");
+      card.append(el("div", "latin-box", `${k + 1}. ${st.la}`), el("div", "muster", `<b>Muster:</b> ${st.de}`));
+      [["Der Sinn des Satzes stimmt", "sinn"]].concat(st.checks.map(x => [x, "chk"])).forEach(([txt, kind]) => {
+        const lab = el("label", "pc-item", `<input type="checkbox"><span>${txt}</span>`);
+        card.append(lab); boxes.push({inp:lab.querySelector("input"), st, txt, kind});
+      });
+      c2.append(card);
+    });
+    const fb = el("div", "fb hidden");
+    const go = btn("Auswerten", "gold", () => {
+      if(go.disabled) return; go.disabled = true;
+      const pts = boxes.filter(b => b.inp.checked).length, max = boxes.length;
+      boxes.forEach(b => { b.inp.disabled = true; if(!b.inp.checked && b.kind === "chk") logError("trans", b.st.la + " → " + b.txt); });
+      t.sents.forEach(st => { const mine = boxes.filter(b => b.st === st); rec("trans", mine.every(b => b.inp.checked)); });
+      S.paperHist = (S.paperHist || []).concat([{id:t.id, title:t.title, pts, max, date:today(), mins:Math.round((Date.now() - t0) / 60000)}]).slice(-20);
+      S.denare += 8; save(); sfx("coin");
+      const pct = Math.round(pts / max * 100);
+      fb.className = "fb ok"; fb.innerHTML = `<b>${pts} von ${max} Punkten (${pct} %)</b> · ${ico("coin")} +8 Denare<br>${pct >= 85 ? "Stark übersetzt! So kann die Klausur kommen." : pct >= 60 ? "Gute Arbeit! Schau dir die nicht abgehakten Punkte noch einmal an." : "Da steckt noch Übung drin. Die offenen Punkte landen in deiner Fehlerliste im Liber."}`;
+      const g = el("div", "go"); g.append(btn("Anderen Text", "gold", paperMenu), btn("Übungsplatz", "ghost", trainingMenu)); fb.append(g);
+      fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+    });
+    const r2 = el("div", "row"); r2.style.justifyContent = "center"; r2.style.marginTop = "12px"; r2.append(go); c2.append(r2, fb);
+  }
+}
+
 function transDrill(){
   const n = Math.min(unlockedUpTo() + 1, ARENAS.length);
   let pool = [];
@@ -695,7 +773,8 @@ function boot(){
     // Spielstand vorhanden: direkt zur Karte statt zum Titelbildschirm
     mapScreen();
     const n = Object.keys(S.won).length;
-    setTimeout(() => toast(n ? `Willkommen zurück! Spielstand geladen: ${n} von ${ARENAS.length} Arenen.` : "Willkommen zurück! Spielstand geladen."), 400);
+    const ra = resumeArena();
+    setTimeout(() => toast(ra ? `Willkommen zurück! Dein Kampf gegen ${CAST[ra.foe].name} wartet auf dich.` : n ? `Willkommen zurück! Spielstand geladen: ${n} von ${ARENAS.length} Arenen.` : "Willkommen zurück! Spielstand geladen."), 400);
   } else startScreen();
   document.addEventListener("pointerdown", () => ac(), {once:true});
 }

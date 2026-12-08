@@ -516,3 +516,9 @@ textarea{width:100%;min-height:90px;font-size:19px}
 .mitem .ic{width:52px;height:52px;font-size:0}
 .mbtn{min-height:122px}
 .mbtn:active .badge,.mitem:active .badge{transform:scale(.94)}
+/* Übersetzen auf Papier */
+.pcheck{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:10px 12px;margin:12px 0}
+.pcheck .muster{background:var(--parch);color:#2b1a0f;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:18px;line-height:1.4}
+.pc-item{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;font-size:17px;line-height:1.35;cursor:pointer}
+.pc-item input{width:26px;height:26px;flex:0 0 26px;accent-color:#2ecc71;margin:0}
+.resumeline{margin:6px 0 0;opacity:.9}

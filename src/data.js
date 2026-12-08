@@ -477,3 +477,44 @@ const SHOP = [
   {id:"pulla_helm", name:"Goldhelm für Pulla", icon:"🐔", price:25, desc:"Pullas Helm glänzt ab jetzt golden. Sehr wichtig.", slot:"pulla", val:"helm"},
   {id:"tunic_blue", name:"Blaue Tunika", icon:"👕", price:25, desc:"Neue Farbe für deine Tunika.", slot:"tunic", val:"#2c3e91"},
 ];
+
+/* ---------- Übersetzen auf Papier (Übersetzungswerkstatt) ----------
+   Nur Wortschatz L1–3 und Lesetext I; Kasus nur Nominativ, Akkusativ, Vokativ. */
+const PAPER = [
+  {id:"p1", title:"Wo ist das Geschenk?", lesson:"L1–2", intro:"Eine römische Herrin will ihren Freundinnen ein Geschenk machen …", gloss:{},
+    sents:[
+      {la:"Domina amicas exspectat; nam donum dare vult.", de:"Die Herrin erwartet die Freundinnen; denn sie will (ihnen) ein Geschenk geben.", checks:["amicas = Akk. Pl.: „die Freundinnen“ (wen?)", "vult dare: „sie will geben“"]},
+      {la:"Subito serva clamat: „Domina, donum abest!“", de:"Plötzlich schreit die Sklavin: „Herrin, das Geschenk fehlt!“", checks:["Domina = Vokativ (Anrede): „Herrin, …“", "abest = „fehlt / ist nicht da“"]},
+      {la:"Domina servos vocat: „Venite statim! Ubi donum est?“", de:"Die Herrin ruft die Sklaven: „Kommt sofort! Wo ist das Geschenk?“", checks:["servos = Akk. Pl.: „die Sklaven“", "venite = Imperativ Pl.: „Kommt!“"]},
+      {la:"Servi dubitant et tacent; nihil sciunt.", de:"Die Sklaven zögern und schweigen; sie wissen nichts.", checks:["dubitant, tacent, sciunt = 3. Pl.: „sie …“"]},
+      {la:"Tum puer ridet: „Ecce, donum ante portam stat!“", de:"Dann lacht der Junge: „Seht da, das Geschenk steht vor der Tür!“", checks:["ante portam: „vor der Tür“ (ante + Akk.)", "puer = Nom. Sg.: der Junge ist das Subjekt"]},
+      {la:"Domina gaudet et puerum laudat.", de:"Die Herrin freut sich und lobt den Jungen.", checks:["puerum = Akk. Sg.: „den Jungen“"]},
+    ]},
+  {id:"p2", title:"Auf Verbrecherjagd", lesson:"L2", intro:"Marcus und Iulia sind in der Stadt unterwegs …", gloss:{"Iulia":"Iulia: Julia (Name)"},
+    sents:[
+      {la:"Marcus et Iulia per vias properant.", de:"Marcus und Julia eilen durch die Straßen.", checks:["per vias: „durch die Straßen“ (Akk. Pl.)", "properant = 3. Pl.: „sie eilen“"]},
+      {la:"Subito clamorem audiunt: „Fur! Fur!“", de:"Plötzlich hören sie Geschrei: „Ein Dieb! Ein Dieb!“", checks:["clamorem = Akk. Sg. (3. Dekl.): „Geschrei“", "audiunt = 3. Pl.: „sie hören“"]},
+      {la:"Sceleratus inter aedificia stat et timet.", de:"Der Verbrecher steht zwischen den Gebäuden und hat Angst.", checks:["inter aedificia: „zwischen den Gebäuden“ (Neutrum Pl. auf -a)"]},
+      {la:"Marcus amicos vocat: „Amici, adeste! Tenete sceleratum!“", de:"Marcus ruft die Freunde: „Freunde, helft! Haltet den Verbrecher fest!“", checks:["Amici = Vokativ Pl.: „Freunde, …“", "adeste, tenete = Imperativ Pl.: „Helft! Haltet fest!“"]},
+      {la:"Tandem amici sceleratum tenent.", de:"Endlich halten die Freunde den Verbrecher fest.", checks:["amici = Nom. Pl. (Subjekt), sceleratum = Akk. Sg. (Objekt)"]},
+      {la:"Iulia rogat: „Quid habes, scelerate?“", de:"Julia fragt: „Was hast du, Verbrecher?“", checks:["scelerate = Vokativ Sg. (-us → -e)", "habes = 2. Sg.: „du hast“"]},
+    ]},
+  {id:"p3", title:"Ein Sklave in Angst", lesson:"L3", intro:"Im Haus des Kaisers wartet man auf Gäste. Doch ein Sklave hat ein Problem …", gloss:{},
+    sents:[
+      {la:"Imperator uxorem et amicos exspectat.", de:"Der Kaiser erwartet seine Frau und die Freunde.", checks:["uxorem = Akk. Sg. (3. Dekl.): „die (Ehe-)Frau“", "Imperator = Nom. Sg.: der Kaiser ist das Subjekt"]},
+      {la:"Servus timet; nam donum non habet.", de:"Der Sklave hat Angst; denn er hat das Geschenk nicht.", checks:["donum = hier Akk. Sg. (Objekt von habet)"]},
+      {la:"Uxor servum vocat: „Serve, intra! Cur times?“", de:"Die Ehefrau ruft den Sklaven: „Sklave, komm herein! Warum hast du Angst?“", checks:["Serve = Vokativ Sg.: „Sklave, …“", "intra = Imperativ Sg.: „Komm herein! / Tritt ein!“", "times = 2. Sg.: „du hast Angst“"]},
+      {la:"Servus obsecrat: „Domina, poenam timeo; nam donum non iam habeo.“", de:"Der Sklave fleht: „Herrin, ich fürchte die Strafe; denn ich habe das Geschenk nicht mehr.“", checks:["Domina = Vokativ (sieht aus wie der Nominativ)", "non iam = „nicht mehr“"]},
+      {la:"Imperator ridet: „Nos poenam dare nolumus. Ecce, donum hic est!“", de:"Der Kaiser lacht: „Wir wollen keine Strafe verhängen. Sieh da, das Geschenk ist hier!“", checks:["nolumus = 1. Pl. von nolle: „wir wollen nicht“", "hic = „hier“"]},
+      {la:"Servus gaudet et deos laudat.", de:"Der Sklave freut sich und lobt die Götter.", checks:["deos = Akk. Pl.: „die Götter“"]},
+    ]},
+  {id:"p4", title:"Vor dem Palast", lesson:"Lesetext I", intro:"Pulla und Paulus schleichen nachts zum Palast des Kaisers …", gloss:{},
+    sents:[
+      {la:"Pulla et Paulus ante portam stant; porta paulum patet.", de:"Pulla und Paulus stehen vor dem Tor; das Tor steht ein wenig offen.", checks:["stant = 3. Pl.: „sie stehen“", "paulum patet: „steht ein wenig offen“"]},
+      {la:"Paulus secum cogitat: „Num intrare debemus?“", de:"Paulus denkt bei sich: „Müssen wir etwa hineingehen?“", checks:["Num …? = „etwa …?“ (man erwartet „nein“)", "debemus intrare: „wir müssen hineingehen“"]},
+      {la:"Pulla: „Cave, Paule! Ego furem audio.“", de:"Pulla: „Pass auf, Paulus! Ich höre einen Dieb.“", checks:["Paule = Vokativ von Paulus", "furem = Akk. Sg. (3. Dekl.): „einen Dieb“"]},
+      {la:"Tum fur venit et clamat: „Cur vos hic estis?“", de:"Dann kommt ein Dieb und schreit: „Warum seid ihr hier?“", checks:["vos … estis: „ihr seid“"]},
+      {la:"Paulus respondet: „Nos te exspectamus; nunc tace!“", de:"Paulus antwortet: „Wir erwarten dich; jetzt schweig!“", checks:["te = „dich“", "tace = Imperativ Sg.: „Schweig!“"]},
+      {la:"Fur timet; Pulla Paulusque furem tenent.", de:"Der Dieb hat Angst; Pulla und Paulus halten den Dieb fest.", checks:["Paulusque = et Paulus: „und Paulus“", "tenent = 3. Pl.: Pulla und Paulus halten fest"]},
+    ]},
+];
